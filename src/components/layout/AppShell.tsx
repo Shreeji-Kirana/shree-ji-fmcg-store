@@ -3,6 +3,7 @@ import type React from 'react';
 import {Link, NavLink, Outlet, useNavigate} from 'react-router-dom';
 import {Button} from '../ui/Button';
 import {useCart} from '../../features/cart/CartContext';
+import {paths} from '../../app/paths';
 
 interface AppShellProps {
   onOpenCart: () => void;
@@ -16,7 +17,7 @@ export function AppShell({onOpenCart}: AppShellProps) {
     <div className="min-h-screen bg-gray-50 text-gray-950">
       <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-          <Link to="/" className="flex items-center gap-3">
+          <Link to={paths.store} className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-700 text-accent-400">
               <Store size={22} />
             </div>
@@ -27,9 +28,9 @@ export function AppShell({onOpenCart}: AppShellProps) {
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex">
-            <NavItem to="/">Store</NavItem>
-            <NavItem to="/admin">Admin</NavItem>
-            <NavItem to="/delivery">Delivery</NavItem>
+            <NavItem to={paths.store}>Store</NavItem>
+            <NavItem to={paths.admin}>Admin</NavItem>
+            <NavItem to={paths.delivery}>Delivery</NavItem>
           </nav>
 
           <Button className="gap-2" onClick={onOpenCart}>
@@ -49,9 +50,9 @@ export function AppShell({onOpenCart}: AppShellProps) {
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-gray-100 bg-white md:hidden">
-        <MobileNavButton label="Store" onClick={() => navigate('/')} />
-        <MobileNavButton label="Admin" onClick={() => navigate('/admin')} />
-        <MobileNavButton label="Delivery" onClick={() => navigate('/delivery')} />
+        <MobileNavButton label="Store" onClick={() => navigate(paths.store)} />
+        <MobileNavButton label="Admin" onClick={() => navigate(paths.admin)} />
+        <MobileNavButton label="Delivery" onClick={() => navigate(paths.delivery)} />
       </nav>
     </div>
   );

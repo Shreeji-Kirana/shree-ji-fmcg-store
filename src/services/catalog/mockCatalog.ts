@@ -1,4 +1,5 @@
 import type {Category, CatalogProduct, Product, ProductVariant, ServiceablePincode, StoreSettings} from '../../types';
+import heroImageUrl from '../../assets/images/shreeji_hero_1777014125137.png';
 
 export const categories: Category[] = [
   {id: 'cat-bath-soaps', name: 'Bath Soaps', slug: 'bath-soaps', isActive: true},
@@ -100,7 +101,7 @@ function product(id: string, categoryId: string, name: string, slug: string, bra
     name,
     slug,
     brand,
-    imageUrl: '/src/assets/images/shreeji_hero_1777014125137.png',
+    imageUrl: heroImageUrl,
     isActive: true,
   };
 }

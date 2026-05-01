@@ -8,6 +8,7 @@ import {Card} from '../../components/ui/Card';
 import {useCart} from '../../features/cart/CartContext';
 import {orderRepository} from '../../services/orders/orderRepository';
 import type {Order, PaymentMethod} from '../../types';
+import {paths} from '../../app/paths';
 
 const defaultDeliveryFee = 30;
 
@@ -74,7 +75,7 @@ export function CheckoutPage() {
             </div>
           )}
         </Card>
-        <Button fullWidth onClick={() => navigate('/')}>
+          <Button fullWidth onClick={() => navigate(paths.store)}>
           Continue Shopping
         </Button>
       </div>
@@ -86,7 +87,7 @@ export function CheckoutPage() {
       <div className="mx-auto max-w-md py-10 text-center">
         <h1 className="text-2xl font-black">Your basket is empty</h1>
         <p className="mt-2 text-sm text-gray-500">Add items before checkout.</p>
-        <Button className="mt-5" onClick={() => navigate('/')}>
+        <Button className="mt-5" onClick={() => navigate(paths.store)}>
           Back to Store
         </Button>
       </div>
@@ -97,7 +98,7 @@ export function CheckoutPage() {
     <div className="mx-auto grid max-w-5xl gap-6 pb-20 lg:grid-cols-[1fr_360px]">
       <section>
         <div className="mb-5 flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/')}>
+          <Button variant="ghost" size="icon" onClick={() => navigate(paths.store)}>
             <ArrowLeft size={20} />
           </Button>
           <div>
