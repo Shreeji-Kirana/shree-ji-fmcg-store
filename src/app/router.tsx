@@ -1,5 +1,6 @@
 import {createBrowserRouter} from 'react-router-dom';
 import {AppShell} from '../components/layout/AppShell';
+import {CartPage} from '../pages/store/CartPage';
 import {CheckoutPage} from '../pages/store/CheckoutPage';
 import {StorePage} from '../pages/store/StorePage';
 import {NotFoundPage} from '../pages/system/NotFoundPage';
@@ -14,6 +15,7 @@ export function createAppRouter(onOpenCart: () => void) {
       errorElement: <RouteErrorPage />,
       children: [
         {index: true, element: <StorePage />},
+        {path: paths.cart.slice(1), element: <CartPage />},
         {path: paths.checkout.slice(1), element: <CheckoutPage />},
         {path: '*', element: <NotFoundPage />},
       ],

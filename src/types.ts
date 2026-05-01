@@ -40,14 +40,18 @@ export interface CatalogProduct extends Product {
 }
 
 export interface CartItem {
-  variantId: ID;
-  productId: ID;
-  productName: string;
-  variantName: string;
-  imageUrl?: string;
+  product_variant_id: ID;
+  product_name: string;
+  variant_name: string;
   price: number;
-  mrp?: number;
   quantity: number;
+  image_url?: string;
+}
+
+export interface Cart {
+  cart_id: ID;
+  items: CartItem[];
+  updated_at: number;
 }
 
 export type PaymentMethod = 'cod' | 'upi';

@@ -38,15 +38,15 @@ export function StorePage() {
 
   return (
     <div className="space-y-6 pb-6 sm:space-y-8">
-      <section className="grid gap-4 rounded-xl bg-primary-900 p-4 text-white sm:rounded-2xl sm:p-6 md:grid-cols-[minmax(0,1fr)_minmax(18rem,340px)] md:gap-5 lg:p-8">
+      <section className="grid gap-4 rounded-xl border border-primary-200 bg-primary-100 p-4 text-accent-900 shadow-sm sm:rounded-2xl sm:p-6 md:grid-cols-[minmax(0,1fr)_minmax(18rem,340px)] md:gap-5 lg:p-8">
         <div className="space-y-4 self-center">
-          <div className="inline-flex max-w-full items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold sm:text-xs">
+          <div className="inline-flex max-w-full items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-accent-900 shadow-sm ring-1 ring-primary-200 sm:text-xs">
             <Truck size={14} />
             <span className="truncate">Same-day local delivery</span>
           </div>
           <div>
             <h1 className="text-3xl font-black leading-tight sm:text-4xl lg:text-5xl">ShreeJi Store</h1>
-            <p className="mt-3 max-w-xl text-sm font-medium leading-6 text-primary-100 sm:text-base">
+            <p className="mt-3 max-w-xl text-sm font-medium leading-6 text-accent-700 sm:text-base">
               Daily kirana, FMCG, beverages, biscuits, cleaning products, and household essentials for nearby Mandsaur areas.
             </p>
           </div>
@@ -107,7 +107,7 @@ export function StorePage() {
 
         <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-2 sm:mx-0 sm:px-0">
           <button
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-black ${selectedCategory === '' ? 'bg-primary-700 text-white' : 'bg-white text-gray-600'}`}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-black ${selectedCategory === '' ? 'bg-primary-500 text-accent-900' : 'bg-white text-gray-600'}`}
             onClick={() => setSelectedCategory('')}
           >
             All
@@ -116,7 +116,7 @@ export function StorePage() {
             <button
               key={category.id}
               className={`shrink-0 rounded-full px-4 py-2 text-sm font-black ${
-                selectedCategory === category.slug ? 'bg-primary-700 text-white' : 'bg-white text-gray-600'
+                selectedCategory === category.slug ? 'bg-primary-500 text-accent-900' : 'bg-white text-gray-600'
               }`}
               onClick={() => setSelectedCategory(category.slug)}
             >

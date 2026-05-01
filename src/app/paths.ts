@@ -1,5 +1,6 @@
 export const paths = {
   store: '/',
+  cart: '/cart',
   checkout: '/checkout',
 } as const;
 

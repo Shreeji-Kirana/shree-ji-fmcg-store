@@ -1,15 +1,16 @@
 import {Plus} from 'lucide-react';
 import {Button} from '../../components/ui/Button';
 import {Card} from '../../components/ui/Card';
-import type {CatalogProduct} from '../../types';
+import type {CatalogProduct, ProductVariant} from '../../types';
 import {useCart} from '../cart/CartContext';
+import {QuantityStepper} from '../cart/QuantityStepper';
 
 interface ProductGridProps {
   products: CatalogProduct[];
 }
 
 export function ProductGrid({products}: ProductGridProps) {
-  const {addVariant} = useCart();
+  const {addVariant, getVariantQuantity, updateQuantity} = useCart();
 
   if (products.length === 0) {
     return (
@@ -50,27 +51,22 @@ export function ProductGrid({products}: ProductGridProps) {
                       Stock {defaultVariant.stockQty}
                     </p>
                   </div>
-                  <Button
-                    size="icon"
-                    className="h-9 w-9 rounded-lg"
-                    onClick={() => addVariant(product, defaultVariant)}
-                    aria-label={`Add ${product.name}`}
-                  >
-                    <Plus size={18} />
-                  </Button>
+                  <VariantCartControl product={product} variant={defaultVariant} compact={false} />
                 </div>
               )}
               {product.variants.length > 1 && (
                 <div className="grid gap-2 border-t border-gray-100 pt-3">
                   {product.variants.slice(1).map((variant) => (
-                    <button
-                    key={variant.id}
-                      className="flex min-w-0 items-center justify-between gap-2 rounded-lg bg-gray-50 px-2 py-1.5 text-left text-xs font-bold hover:bg-primary-50"
-                      onClick={() => addVariant(product, variant)}
+                    <div
+                      key={variant.id}
+                      className="flex min-w-0 items-center justify-between gap-2 rounded-lg bg-gray-50 px-2 py-1.5 text-left text-xs font-bold"
                     >
-                      <span className="truncate">{variant.variantName}</span>
-                      <span className="text-primary-700">₹{variant.price}</span>
-                    </button>
+                      <div className="min-w-0">
+                        <p className="truncate">{variant.variantName}</p>
+                        <p className="text-primary-700">₹{variant.price}</p>
+                      </div>
+                      <VariantCartControl product={product} variant={variant} compact />
+                    </div>
                   ))}
                 </div>
               )}
@@ -80,4 +76,39 @@ export function ProductGrid({products}: ProductGridProps) {
       })}
     </div>
   );
+
+  function VariantCartControl({
+    product,
+    variant,
+    compact,
+  }: {
+    product: CatalogProduct;
+    variant: ProductVariant;
+    compact: boolean;
+  }) {
+    const quantity = getVariantQuantity(variant.id);
+
+    if (quantity > 0) {
+      return (
+        <QuantityStepper
+          size={compact ? 'sm' : 'md'}
+          quantity={quantity}
+          label={`Quantity for ${product.name} ${variant.variantName}`}
+          onDecrement={() => updateQuantity(variant.id, -1)}
+          onIncrement={() => addVariant(product, variant)}
+        />
+      );
+    }
+
+    return (
+      <Button
+        size="icon"
+        className={compact ? 'h-7 w-7 rounded-lg' : 'h-9 w-9 rounded-lg'}
+        onClick={() => addVariant(product, variant)}
+        aria-label={`Add ${product.name} ${variant.variantName}`}
+      >
+        <Plus size={compact ? 14 : 18} />
+      </Button>
+    );
+  }
 }

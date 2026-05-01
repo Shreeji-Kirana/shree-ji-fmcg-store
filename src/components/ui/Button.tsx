@@ -17,8 +17,8 @@ export const Button: React.FC<ButtonProps> = ({
   const baseStyles = 'inline-flex items-center justify-center font-medium transition-all focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed';
   
   const variants = {
-    primary: 'bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 shadow-sm',
-    secondary: 'bg-accent-500 text-white hover:bg-accent-600 active:bg-accent-700 shadow-sm',
+    primary: 'bg-primary-500 text-accent-900 hover:bg-primary-600 active:bg-primary-700 shadow-sm',
+    secondary: 'bg-accent-900 text-white hover:bg-accent-800 active:bg-accent-700 shadow-sm',
     outline: 'border-2 border-gray-200 bg-transparent hover:bg-gray-50 text-gray-700',
     ghost: 'bg-transparent hover:bg-gray-100 text-gray-600 font-normal',
     danger: 'bg-red-600 text-white hover:bg-red-700 active:bg-red-800 shadow-sm',

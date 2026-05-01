@@ -14,7 +14,7 @@ const defaultDeliveryFee = 30;
 
 export function CheckoutPage() {
   const navigate = useNavigate();
-  const {items, subtotal, clearCart} = useCart();
+  const {items, subtotal, clearCart, validateCart} = useCart();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
@@ -27,6 +27,15 @@ export function CheckoutPage() {
     setSubmitError(null);
 
     try {
+      const validation = await validateCart();
+
+      if (!validation.isValid) {
+        setSubmitError(validation.issues.map((issue) => issue.message).join(' '));
+        return;
+      }
+
+      const validItems = validation.cart.items;
+      const validSubtotal = validItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
       const order = await orderRepository.createGuestOrder({
         customerName: String(form.get('customerName')),
         phone: String(form.get('phone')),
@@ -38,13 +47,13 @@ export function CheckoutPage() {
         pincode: String(form.get('pincode')),
         notes: String(form.get('notes') || ''),
         paymentMethod,
-        subtotal,
+        subtotal: validSubtotal,
         deliveryFee: defaultDeliveryFee,
-        total: subtotal + defaultDeliveryFee,
-        items: items.map((item) => ({
-          productVariantId: item.variantId,
-          productNameSnapshot: item.productName,
-          variantSnapshot: item.variantName,
+        total: validSubtotal + defaultDeliveryFee,
+        items: validItems.map((item) => ({
+          productVariantId: item.product_variant_id,
+          productNameSnapshot: item.product_name,
+          variantSnapshot: item.variant_name,
           priceSnapshot: item.price,
           quantity: item.quantity,
           total: item.price * item.quantity,
@@ -63,11 +72,11 @@ export function CheckoutPage() {
   if (createdOrder) {
     return (
       <div className="mx-auto flex max-w-md flex-col items-center gap-6 px-1 py-8 text-center sm:py-10">
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-green-50 text-green-700">
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary-100 text-accent-900">
           <CheckCircle2 size={44} />
         </div>
         <div>
-          <h1 className="text-3xl font-black text-primary-900">Order Confirmed</h1>
+          <h1 className="text-3xl font-black text-accent-900">Order Confirmed</h1>
           <p className="mt-2 text-sm font-medium text-gray-500">Order ID {createdOrder.id}</p>
         </div>
         <Card className="w-full p-4 text-left sm:p-5">
@@ -160,9 +169,9 @@ export function CheckoutPage() {
         <h2 className="font-black">Order Summary</h2>
         <div className="mt-4 space-y-3">
           {items.map((item) => (
-            <div key={item.variantId} className="flex min-w-0 justify-between gap-3 text-sm">
+            <div key={item.product_variant_id} className="flex min-w-0 justify-between gap-3 text-sm">
               <span className="min-w-0 break-words text-gray-600">
-                {item.productName} {item.variantName} x {item.quantity}
+                {item.product_name} {item.variant_name} x {item.quantity}
               </span>
               <span className="shrink-0 font-bold">₹{item.price * item.quantity}</span>
             </div>
@@ -210,7 +219,7 @@ function PaymentOption({
     <button
       type="button"
       className={`flex min-w-0 items-center gap-3 rounded-xl border-2 p-3 text-left font-bold sm:p-4 ${
-        active ? 'border-primary-700 bg-primary-50 text-primary-900' : 'border-gray-100 bg-white text-gray-600'
+        active ? 'border-primary-500 bg-primary-50 text-accent-900' : 'border-gray-100 bg-white text-gray-600'
       }`}
       onClick={onClick}
     >
