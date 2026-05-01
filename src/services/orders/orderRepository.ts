@@ -1,4 +1,6 @@
 import type {CreateOrderInput, Order} from '../../types';
+import {isSupabaseConfigured} from '../../lib/supabase/client';
+import {supabaseOrderRepository} from './supabaseOrderRepository';
 
 export interface OrderRepository {
   createGuestOrder(input: CreateOrderInput): Promise<Order>;
@@ -7,7 +9,7 @@ export interface OrderRepository {
 
 const orders: Order[] = [];
 
-export const orderRepository: OrderRepository = {
+export const mockOrderRepository: OrderRepository = {
   async createGuestOrder(input) {
     const now = new Date().toISOString();
     const order: Order = {
@@ -39,3 +41,5 @@ export const orderRepository: OrderRepository = {
     return orders;
   },
 };
+
+export const orderRepository = isSupabaseConfigured ? supabaseOrderRepository : mockOrderRepository;

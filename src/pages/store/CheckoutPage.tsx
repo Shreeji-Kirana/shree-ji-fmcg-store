@@ -18,39 +18,46 @@ export function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setIsSubmitting(true);
+    setSubmitError(null);
 
-    const order = await orderRepository.createGuestOrder({
-      customerName: String(form.get('customerName')),
-      phone: String(form.get('phone')),
-      addressLine1: String(form.get('addressLine1')),
-      addressLine2: String(form.get('addressLine2') || ''),
-      landmark: String(form.get('landmark') || ''),
-      city: String(form.get('city') || 'Mandsaur'),
-      state: String(form.get('state') || 'Madhya Pradesh'),
-      pincode: String(form.get('pincode')),
-      notes: String(form.get('notes') || ''),
-      paymentMethod,
-      subtotal,
-      deliveryFee: defaultDeliveryFee,
-      total: subtotal + defaultDeliveryFee,
-      items: items.map((item) => ({
-        productVariantId: item.variantId,
-        productNameSnapshot: item.productName,
-        variantSnapshot: item.variantName,
-        priceSnapshot: item.price,
-        quantity: item.quantity,
-        total: item.price * item.quantity,
-      })),
-    });
+    try {
+      const order = await orderRepository.createGuestOrder({
+        customerName: String(form.get('customerName')),
+        phone: String(form.get('phone')),
+        addressLine1: String(form.get('addressLine1')),
+        addressLine2: String(form.get('addressLine2') || ''),
+        landmark: String(form.get('landmark') || ''),
+        city: String(form.get('city') || 'Mandsaur'),
+        state: String(form.get('state') || 'Madhya Pradesh'),
+        pincode: String(form.get('pincode')),
+        notes: String(form.get('notes') || ''),
+        paymentMethod,
+        subtotal,
+        deliveryFee: defaultDeliveryFee,
+        total: subtotal + defaultDeliveryFee,
+        items: items.map((item) => ({
+          productVariantId: item.variantId,
+          productNameSnapshot: item.productName,
+          variantSnapshot: item.variantName,
+          priceSnapshot: item.price,
+          quantity: item.quantity,
+          total: item.price * item.quantity,
+        })),
+      });
 
-    clearCart();
-    setCreatedOrder(order);
-    setIsSubmitting(false);
+      clearCart();
+      setCreatedOrder(order);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Could not create this order. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   if (createdOrder) {
@@ -175,6 +182,11 @@ export function CheckoutPage() {
             <span className="font-black text-primary-700">₹{subtotal + defaultDeliveryFee}</span>
           </div>
         </div>
+        {submitError && (
+          <div className="mt-4 rounded-xl border border-red-100 bg-red-50 p-3 text-sm font-semibold text-red-700">
+            {submitError}
+          </div>
+        )}
         <Button form="checkout-form" type="submit" fullWidth size="lg" className="mt-5" disabled={isSubmitting}>
           {isSubmitting ? 'Creating Order...' : 'Place Order'}
         </Button>

@@ -1,4 +1,5 @@
 import type {CatalogProduct, Category, ServiceablePincode, StoreSettings} from '../../types';
+import {isSupabaseConfigured} from '../../lib/supabase/client';
 import {
   buildCatalogProducts,
   categories,
@@ -6,6 +7,7 @@ import {
   serviceablePincodes,
   storeSettings,
 } from './mockCatalog';
+import {supabaseCatalogRepository} from './supabaseCatalogRepository';
 
 export interface CatalogRepository {
   listCategories(): Promise<Category[]>;
@@ -15,7 +17,7 @@ export interface CatalogRepository {
   getStoreSettings(): Promise<StoreSettings>;
 }
 
-export const catalogRepository: CatalogRepository = {
+export const mockCatalogRepository: CatalogRepository = {
   async listCategories() {
     return categories.filter((category) => category.isActive);
   },
@@ -57,3 +59,5 @@ export const catalogRepository: CatalogRepository = {
     return storeSettings;
   },
 };
+
+export const catalogRepository = isSupabaseConfigured ? supabaseCatalogRepository : mockCatalogRepository;
