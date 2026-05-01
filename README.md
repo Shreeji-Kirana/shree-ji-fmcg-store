@@ -14,7 +14,6 @@ Client-ready MVP foundation for a local FMCG and kirana ecommerce store.
 
 - Storefront: categories, product variants, search, cart
 - Checkout: guest checkout and order creation boundary
-- Admin: dashboard shell for products, variants, orders, stock, delivery assignment
 - Delivery: mobile-first assigned-order workflow shell
 
 ## Architecture

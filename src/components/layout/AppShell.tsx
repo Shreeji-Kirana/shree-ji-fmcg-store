@@ -29,7 +29,6 @@ export function AppShell({onOpenCart}: AppShellProps) {
 
           <nav className="hidden items-center gap-1 md:flex">
             <NavItem to={paths.store}>Store</NavItem>
-            <NavItem to={paths.admin}>Admin</NavItem>
             <NavItem to={paths.delivery}>Delivery</NavItem>
           </nav>
 
@@ -49,9 +48,8 @@ export function AppShell({onOpenCart}: AppShellProps) {
         <Outlet />
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-gray-100 bg-white md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 border-t border-gray-100 bg-white md:hidden">
         <MobileNavButton label="Store" onClick={() => navigate(paths.store)} />
-        <MobileNavButton label="Admin" onClick={() => navigate(paths.admin)} />
         <MobileNavButton label="Delivery" onClick={() => navigate(paths.delivery)} />
       </nav>
     </div>

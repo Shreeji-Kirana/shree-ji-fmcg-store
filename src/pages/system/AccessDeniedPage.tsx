@@ -10,8 +10,8 @@ export function AccessDeniedPage() {
       </div>
       <h1 className="mt-5 text-3xl font-black text-gray-950">Restricted Area</h1>
       <p className="mt-2 text-sm font-medium text-gray-500">
-        Admin and delivery screens require authenticated staff access. This client app keeps those routes locked until
-        Supabase Auth policies are connected.
+        Delivery screens require authenticated staff access. This client app keeps the route locked until Supabase Auth
+        policies are connected.
       </p>
       <Link
         to={paths.store}

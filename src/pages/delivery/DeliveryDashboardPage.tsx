@@ -7,7 +7,7 @@ const assignedOrders = [
     id: 'Demo',
     customerName: 'No assigned orders yet',
     phone: '',
-    address: 'Orders assigned from admin will appear here.',
+    address: 'Assigned orders will appear here.',
     total: 0,
   },
 ];
