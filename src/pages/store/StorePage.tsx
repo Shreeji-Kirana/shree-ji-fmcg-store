@@ -1,0 +1,130 @@
+import {MapPin, Search, Truck} from 'lucide-react';
+import {useEffect, useMemo, useState} from 'react';
+import {Button} from '../../components/ui/Button';
+import {catalogRepository} from '../../services/catalog/catalogRepository';
+import type {CatalogProduct, Category, ServiceablePincode} from '../../types';
+import {ProductGrid} from '../../features/catalog/ProductGrid';
+
+export function StorePage() {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [products, setProducts] = useState<CatalogProduct[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string>('');
+  const [search, setSearch] = useState('');
+  const [pincode, setPincode] = useState('');
+  const [serviceArea, setServiceArea] = useState<ServiceablePincode | null | undefined>();
+
+  useEffect(() => {
+    void catalogRepository.listCategories().then(setCategories);
+  }, []);
+
+  useEffect(() => {
+    void catalogRepository
+      .listProducts({categorySlug: selectedCategory || undefined, search})
+      .then(setProducts);
+  }, [selectedCategory, search]);
+
+  const activeCategoryName = useMemo(() => {
+    return categories.find((category) => category.slug === selectedCategory)?.name ?? 'All Products';
+  }, [categories, selectedCategory]);
+
+  async function checkPincode() {
+    if (pincode.length !== 6) {
+      setServiceArea(null);
+      return;
+    }
+
+    setServiceArea(await catalogRepository.getServiceablePincode(pincode));
+  }
+
+  return (
+    <div className="space-y-8 pb-20 md:pb-0">
+      <section className="grid gap-5 rounded-2xl bg-primary-900 p-5 text-white md:grid-cols-[1fr_340px] md:p-8">
+        <div className="space-y-4">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold">
+            <Truck size={14} />
+            Same-day local delivery
+          </div>
+          <div>
+            <h1 className="text-3xl font-black leading-tight sm:text-5xl">ShreeJi Store</h1>
+            <p className="mt-3 max-w-xl text-sm font-medium text-primary-100 sm:text-base">
+              Daily kirana, FMCG, beverages, biscuits, cleaning products, and household essentials for nearby Mandsaur areas.
+            </p>
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-white p-4 text-gray-950">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-50 text-primary-700">
+              <MapPin size={20} />
+            </div>
+            <div>
+              <h2 className="font-black">Check Delivery</h2>
+              <p className="text-xs font-semibold text-gray-500">Currently serving selected pincodes.</p>
+            </div>
+          </div>
+          <div className="mt-4 flex gap-2">
+            <input
+              className="min-w-0 flex-1 rounded-xl border-2 border-gray-100 px-3 py-2 font-bold outline-none focus:border-primary-600"
+              value={pincode}
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="458001"
+              onChange={(event) => {
+                setPincode(event.target.value.replace(/\D/g, '').slice(0, 6));
+                setServiceArea(undefined);
+              }}
+            />
+            <Button onClick={checkPincode}>Verify</Button>
+          </div>
+          {serviceArea !== undefined && (
+            <p className={`mt-3 text-xs font-bold ${serviceArea ? 'text-green-700' : 'text-red-600'}`}>
+              {serviceArea
+                ? `Delivery available. Fee ₹${serviceArea.deliveryFee}, min order ₹${serviceArea.minOrder}.`
+                : 'Delivery is not available for this pincode yet.'}
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="text-2xl font-black">{activeCategoryName}</h2>
+            <p className="text-sm font-medium text-gray-500">{products.length} products available</p>
+          </div>
+          <div className="relative w-full md:max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+            <input
+              className="w-full rounded-xl border-2 border-gray-100 bg-white py-2.5 pl-10 pr-3 font-semibold outline-none focus:border-primary-600"
+              placeholder="Search products"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="flex gap-2 overflow-x-auto pb-2">
+          <button
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-black ${selectedCategory === '' ? 'bg-primary-700 text-white' : 'bg-white text-gray-600'}`}
+            onClick={() => setSelectedCategory('')}
+          >
+            All
+          </button>
+          {categories.map((category) => (
+            <button
+              key={category.id}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-black ${
+                selectedCategory === category.slug ? 'bg-primary-700 text-white' : 'bg-white text-gray-600'
+              }`}
+              onClick={() => setSelectedCategory(category.slug)}
+            >
+              {category.name}
+            </button>
+          ))}
+        </div>
+
+        <ProductGrid products={products} />
+      </section>
+    </div>
+  );
+}

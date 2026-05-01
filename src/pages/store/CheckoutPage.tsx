@@ -1,0 +1,208 @@
+import {ArrowLeft, CheckCircle2, QrCode, Truck} from 'lucide-react';
+import type React from 'react';
+import {FormEvent, useState} from 'react';
+import {useNavigate} from 'react-router-dom';
+import {Button} from '../../components/ui/Button';
+import {Input} from '../../components/ui/Input';
+import {Card} from '../../components/ui/Card';
+import {useCart} from '../../features/cart/CartContext';
+import {orderRepository} from '../../services/orders/orderRepository';
+import type {Order, PaymentMethod} from '../../types';
+
+const defaultDeliveryFee = 30;
+
+export function CheckoutPage() {
+  const navigate = useNavigate();
+  const {items, subtotal, clearCart} = useCart();
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setIsSubmitting(true);
+
+    const order = await orderRepository.createGuestOrder({
+      customerName: String(form.get('customerName')),
+      phone: String(form.get('phone')),
+      addressLine1: String(form.get('addressLine1')),
+      addressLine2: String(form.get('addressLine2') || ''),
+      landmark: String(form.get('landmark') || ''),
+      city: String(form.get('city') || 'Mandsaur'),
+      state: String(form.get('state') || 'Madhya Pradesh'),
+      pincode: String(form.get('pincode')),
+      notes: String(form.get('notes') || ''),
+      paymentMethod,
+      subtotal,
+      deliveryFee: defaultDeliveryFee,
+      total: subtotal + defaultDeliveryFee,
+      items: items.map((item) => ({
+        productVariantId: item.variantId,
+        productNameSnapshot: item.productName,
+        variantSnapshot: item.variantName,
+        priceSnapshot: item.price,
+        quantity: item.quantity,
+        total: item.price * item.quantity,
+      })),
+    });
+
+    clearCart();
+    setCreatedOrder(order);
+    setIsSubmitting(false);
+  }
+
+  if (createdOrder) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col items-center gap-6 py-10 text-center">
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-green-50 text-green-700">
+          <CheckCircle2 size={44} />
+        </div>
+        <div>
+          <h1 className="text-3xl font-black text-primary-900">Order Confirmed</h1>
+          <p className="mt-2 text-sm font-medium text-gray-500">Order ID {createdOrder.id}</p>
+        </div>
+        <Card className="w-full p-5 text-left">
+          <p className="text-sm font-bold">Customer</p>
+          <p className="text-sm text-gray-600">{createdOrder.customerName}</p>
+          <p className="mt-4 text-sm font-bold">Total</p>
+          <p className="text-2xl font-black text-primary-700">₹{createdOrder.total}</p>
+          {createdOrder.paymentMethod === 'upi' && (
+            <div className="mt-4 rounded-xl bg-accent-50 p-4 text-center">
+              <QrCode className="mx-auto text-accent-700" size={72} />
+              <p className="mt-2 text-xs font-black">shreeji@upi</p>
+            </div>
+          )}
+        </Card>
+        <Button fullWidth onClick={() => navigate('/')}>
+          Continue Shopping
+        </Button>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="mx-auto max-w-md py-10 text-center">
+        <h1 className="text-2xl font-black">Your basket is empty</h1>
+        <p className="mt-2 text-sm text-gray-500">Add items before checkout.</p>
+        <Button className="mt-5" onClick={() => navigate('/')}>
+          Back to Store
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto grid max-w-5xl gap-6 pb-20 lg:grid-cols-[1fr_360px]">
+      <section>
+        <div className="mb-5 flex items-center gap-3">
+          <Button variant="ghost" size="icon" onClick={() => navigate('/')}>
+            <ArrowLeft size={20} />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-black">Checkout</h1>
+            <p className="text-sm text-gray-500">Guest checkout for local delivery.</p>
+          </div>
+        </div>
+
+        <form id="checkout-form" className="space-y-5" onSubmit={handleSubmit}>
+          <Card className="space-y-4 p-5">
+            <h2 className="font-black">Customer Details</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input label="Full Name" name="customerName" required />
+              <Input label="Phone" name="phone" required inputMode="tel" />
+            </div>
+          </Card>
+
+          <Card className="space-y-4 p-5">
+            <h2 className="font-black">Delivery Address</h2>
+            <Input label="Address Line 1" name="addressLine1" required />
+            <Input label="Address Line 2" name="addressLine2" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input label="Landmark" name="landmark" />
+              <Input label="Pincode" name="pincode" required inputMode="numeric" />
+              <Input label="City" name="city" defaultValue="Mandsaur" required />
+              <Input label="State" name="state" defaultValue="Madhya Pradesh" required />
+            </div>
+            <Input label="Notes" name="notes" />
+          </Card>
+
+          <Card className="space-y-4 p-5">
+            <h2 className="font-black">Payment</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <PaymentOption
+                active={paymentMethod === 'cod'}
+                label="Cash on Delivery"
+                icon={<Truck size={18} />}
+                onClick={() => setPaymentMethod('cod')}
+              />
+              <PaymentOption
+                active={paymentMethod === 'upi'}
+                label="UPI"
+                icon={<QrCode size={18} />}
+                onClick={() => setPaymentMethod('upi')}
+              />
+            </div>
+          </Card>
+        </form>
+      </section>
+
+      <Card className="h-fit p-5">
+        <h2 className="font-black">Order Summary</h2>
+        <div className="mt-4 space-y-3">
+          {items.map((item) => (
+            <div key={item.variantId} className="flex justify-between gap-3 text-sm">
+              <span className="text-gray-600">
+                {item.productName} {item.variantName} x {item.quantity}
+              </span>
+              <span className="font-bold">₹{item.price * item.quantity}</span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-5 space-y-2 border-t border-gray-100 pt-4 text-sm">
+          <div className="flex justify-between">
+            <span>Subtotal</span>
+            <span className="font-bold">₹{subtotal}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>Delivery</span>
+            <span className="font-bold">₹{defaultDeliveryFee}</span>
+          </div>
+          <div className="flex justify-between text-lg">
+            <span className="font-black">Total</span>
+            <span className="font-black text-primary-700">₹{subtotal + defaultDeliveryFee}</span>
+          </div>
+        </div>
+        <Button form="checkout-form" type="submit" fullWidth size="lg" className="mt-5" disabled={isSubmitting}>
+          {isSubmitting ? 'Creating Order...' : 'Place Order'}
+        </Button>
+      </Card>
+    </div>
+  );
+}
+
+function PaymentOption({
+  active,
+  icon,
+  label,
+  onClick,
+}: {
+  active: boolean;
+  icon: React.ReactNode;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`flex items-center gap-3 rounded-xl border-2 p-4 text-left font-bold ${
+        active ? 'border-primary-700 bg-primary-50 text-primary-900' : 'border-gray-100 bg-white text-gray-600'
+      }`}
+      onClick={onClick}
+    >
+      {icon}
+      {label}
+    </button>
+  );
+}
