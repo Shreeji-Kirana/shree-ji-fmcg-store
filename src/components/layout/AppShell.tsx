@@ -1,6 +1,6 @@
 import {ShoppingBag, Store} from 'lucide-react';
 import type React from 'react';
-import {Link, NavLink, Outlet, useNavigate} from 'react-router-dom';
+import {Link, NavLink, Outlet} from 'react-router-dom';
 import {Button} from '../ui/Button';
 import {useCart} from '../../features/cart/CartContext';
 import {paths} from '../../app/paths';
@@ -11,29 +11,29 @@ interface AppShellProps {
 
 export function AppShell({onOpenCart}: AppShellProps) {
   const {itemCount, subtotal} = useCart();
-  const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-950">
+    <div className="min-h-dvh overflow-x-hidden bg-gray-50 text-gray-950">
       <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-          <Link to={paths.store} className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-700 text-accent-400">
-              <Store size={22} />
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-4">
+          <Link to={paths.store} className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-700 text-accent-400 sm:h-10 sm:w-10 sm:rounded-xl">
+              <Store size={20} />
             </div>
-            <div>
-              <p className="text-base font-black leading-tight text-primary-900">ShreeJi Store</p>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-accent-700">Local FMCG Delivery</p>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-black leading-tight text-primary-900 sm:text-base">ShreeJi Store</p>
+              <p className="truncate text-[9px] font-bold uppercase tracking-wide text-accent-700 sm:text-[10px] sm:tracking-widest">
+                Local FMCG Delivery
+              </p>
             </div>
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex">
             <NavItem to={paths.store}>Store</NavItem>
-            <NavItem to={paths.delivery}>Delivery</NavItem>
           </nav>
 
-          <Button className="gap-2" onClick={onOpenCart}>
-            <ShoppingBag size={18} />
+          <Button className="shrink-0 gap-1.5 px-3 py-2 text-sm sm:gap-2 sm:px-5 sm:py-2.5 sm:text-base" onClick={onOpenCart}>
+            <ShoppingBag size={17} />
             <span className="hidden sm:inline">₹{subtotal}</span>
             {itemCount > 0 && (
               <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-500 px-1 text-[10px] font-black">
@@ -44,14 +44,9 @@ export function AppShell({onOpenCart}: AppShellProps) {
         </div>
       </header>
 
-      <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-7xl px-4 py-6">
+      <main className="mx-auto min-h-[calc(100dvh-3.5rem)] max-w-7xl px-3 py-4 sm:px-4 sm:py-6">
         <Outlet />
       </main>
-
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 border-t border-gray-100 bg-white md:hidden">
-        <MobileNavButton label="Store" onClick={() => navigate(paths.store)} />
-        <MobileNavButton label="Delivery" onClick={() => navigate(paths.delivery)} />
-      </nav>
     </div>
   );
 }
@@ -66,13 +61,5 @@ function NavItem({to, children}: {to: string; children: React.ReactNode}) {
     >
       {children}
     </NavLink>
-  );
-}
-
-function MobileNavButton({label, onClick}: {label: string; onClick: () => void}) {
-  return (
-    <button className="py-3 text-xs font-black uppercase tracking-wider text-gray-600" onClick={onClick}>
-      {label}
-    </button>
   );
 }

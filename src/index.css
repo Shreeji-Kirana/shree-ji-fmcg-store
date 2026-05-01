@@ -39,9 +39,40 @@
 }
 
 @layer base {
+  html {
+    width: 100%;
+    overflow-x: hidden;
+  }
+
   body {
     @apply antialiased;
+    width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
   }
+
+  #root {
+    min-height: 100dvh;
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  *,
+  ::before,
+  ::after {
+    min-width: 0;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+}
+
+.safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
 .no-scrollbar::-webkit-scrollbar {

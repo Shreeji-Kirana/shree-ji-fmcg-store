@@ -62,7 +62,7 @@ export function CheckoutPage() {
 
   if (createdOrder) {
     return (
-      <div className="mx-auto flex max-w-md flex-col items-center gap-6 py-10 text-center">
+      <div className="mx-auto flex max-w-md flex-col items-center gap-6 px-1 py-8 text-center sm:py-10">
         <div className="flex h-20 w-20 items-center justify-center rounded-full bg-green-50 text-green-700">
           <CheckCircle2 size={44} />
         </div>
@@ -70,7 +70,7 @@ export function CheckoutPage() {
           <h1 className="text-3xl font-black text-primary-900">Order Confirmed</h1>
           <p className="mt-2 text-sm font-medium text-gray-500">Order ID {createdOrder.id}</p>
         </div>
-        <Card className="w-full p-5 text-left">
+        <Card className="w-full p-4 text-left sm:p-5">
           <p className="text-sm font-bold">Customer</p>
           <p className="text-sm text-gray-600">{createdOrder.customerName}</p>
           <p className="mt-4 text-sm font-bold">Total</p>
@@ -82,7 +82,7 @@ export function CheckoutPage() {
             </div>
           )}
         </Card>
-          <Button fullWidth onClick={() => navigate(paths.store)}>
+        <Button fullWidth onClick={() => navigate(paths.store)}>
           Continue Shopping
         </Button>
       </div>
@@ -91,7 +91,7 @@ export function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-md py-10 text-center">
+      <div className="mx-auto max-w-md px-1 py-10 text-center">
         <h1 className="text-2xl font-black">Your basket is empty</h1>
         <p className="mt-2 text-sm text-gray-500">Add items before checkout.</p>
         <Button className="mt-5" onClick={() => navigate(paths.store)}>
@@ -102,20 +102,20 @@ export function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-6 pb-20 lg:grid-cols-[1fr_360px]">
-      <section>
+    <div className="mx-auto grid max-w-5xl gap-5 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,360px)] lg:gap-6">
+      <section className="min-w-0">
         <div className="mb-5 flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate(paths.store)}>
+          <Button className="shrink-0" variant="ghost" size="icon" onClick={() => navigate(paths.store)}>
             <ArrowLeft size={20} />
           </Button>
-          <div>
-            <h1 className="text-2xl font-black">Checkout</h1>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-black leading-tight">Checkout</h1>
             <p className="text-sm text-gray-500">Guest checkout for local delivery.</p>
           </div>
         </div>
 
         <form id="checkout-form" className="space-y-5" onSubmit={handleSubmit}>
-          <Card className="space-y-4 p-5">
+          <Card className="space-y-4 p-4 sm:p-5">
             <h2 className="font-black">Customer Details</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Full Name" name="customerName" required />
@@ -123,7 +123,7 @@ export function CheckoutPage() {
             </div>
           </Card>
 
-          <Card className="space-y-4 p-5">
+          <Card className="space-y-4 p-4 sm:p-5">
             <h2 className="font-black">Delivery Address</h2>
             <Input label="Address Line 1" name="addressLine1" required />
             <Input label="Address Line 2" name="addressLine2" />
@@ -136,7 +136,7 @@ export function CheckoutPage() {
             <Input label="Notes" name="notes" />
           </Card>
 
-          <Card className="space-y-4 p-5">
+          <Card className="space-y-4 p-4 sm:p-5">
             <h2 className="font-black">Payment</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <PaymentOption
@@ -156,15 +156,15 @@ export function CheckoutPage() {
         </form>
       </section>
 
-      <Card className="h-fit p-5">
+      <Card className="h-fit p-4 sm:p-5">
         <h2 className="font-black">Order Summary</h2>
         <div className="mt-4 space-y-3">
           {items.map((item) => (
-            <div key={item.variantId} className="flex justify-between gap-3 text-sm">
-              <span className="text-gray-600">
+            <div key={item.variantId} className="flex min-w-0 justify-between gap-3 text-sm">
+              <span className="min-w-0 break-words text-gray-600">
                 {item.productName} {item.variantName} x {item.quantity}
               </span>
-              <span className="font-bold">₹{item.price * item.quantity}</span>
+              <span className="shrink-0 font-bold">₹{item.price * item.quantity}</span>
             </div>
           ))}
         </div>
@@ -209,13 +209,13 @@ function PaymentOption({
   return (
     <button
       type="button"
-      className={`flex items-center gap-3 rounded-xl border-2 p-4 text-left font-bold ${
+      className={`flex min-w-0 items-center gap-3 rounded-xl border-2 p-3 text-left font-bold sm:p-4 ${
         active ? 'border-primary-700 bg-primary-50 text-primary-900' : 'border-gray-100 bg-white text-gray-600'
       }`}
       onClick={onClick}
     >
       {icon}
-      {label}
+      <span className="min-w-0 break-words">{label}</span>
     </button>
   );
 }

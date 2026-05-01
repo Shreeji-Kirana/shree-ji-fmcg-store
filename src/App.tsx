@@ -2,7 +2,6 @@ import {useMemo, useState} from 'react';
 import {RouterProvider} from 'react-router-dom';
 import {CartDrawer} from './features/cart/CartDrawer';
 import {CartProvider} from './features/cart/CartContext';
-import {AuthProvider} from './features/auth/AuthContext';
 import {createAppRouter} from './app/router';
 import {paths} from './app/paths';
 
@@ -28,10 +27,8 @@ function AppContent() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <CartProvider>
-        <AppContent />
-      </CartProvider>
-    </AuthProvider>
+    <CartProvider>
+      <AppContent />
+    </CartProvider>
   );
 }

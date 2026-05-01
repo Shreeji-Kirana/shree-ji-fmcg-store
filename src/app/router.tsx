@@ -1,7 +1,5 @@
 import {createBrowserRouter} from 'react-router-dom';
 import {AppShell} from '../components/layout/AppShell';
-import {RequireRole} from '../features/auth/RequireRole';
-import {DeliveryDashboardPage} from '../pages/delivery/DeliveryDashboardPage';
 import {CheckoutPage} from '../pages/store/CheckoutPage';
 import {StorePage} from '../pages/store/StorePage';
 import {NotFoundPage} from '../pages/system/NotFoundPage';
@@ -17,14 +15,6 @@ export function createAppRouter(onOpenCart: () => void) {
       children: [
         {index: true, element: <StorePage />},
         {path: paths.checkout.slice(1), element: <CheckoutPage />},
-        {
-          path: paths.delivery.slice(1),
-          element: (
-            <RequireRole roles={['delivery']}>
-              <DeliveryDashboardPage />
-            </RequireRole>
-          ),
-        },
         {path: '*', element: <NotFoundPage />},
       ],
     },
