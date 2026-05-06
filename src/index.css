@@ -25,6 +25,7 @@
   --color-accent-900: #18181b;
 
   --animate-bounce-slow: bounce-slow 3s infinite;
+  --animate-skeleton-shimmer: skeleton-shimmer 1.35s linear infinite;
 
   @keyframes bounce-slow {
     0%, 100% {
@@ -34,6 +35,15 @@
     50% {
       transform: translateY(0);
       animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    }
+  }
+
+  @keyframes skeleton-shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
     }
   }
 }
@@ -73,6 +83,17 @@
 
 .safe-bottom {
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    rgba(228, 228, 231, 0.9) 0%,
+    rgba(244, 244, 245, 1) 50%,
+    rgba(228, 228, 231, 0.9) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.35s linear infinite;
 }
 
 .no-scrollbar::-webkit-scrollbar {

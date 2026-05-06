@@ -1,4 +1,5 @@
 import {Plus} from 'lucide-react';
+import {ProductImage} from '../../components/catalog/ProductImage';
 import {Button} from '../../components/ui/Button';
 import {Card} from '../../components/ui/Card';
 import type {CatalogProduct, ProductVariant} from '../../types';
@@ -29,11 +30,11 @@ export function ProductGrid({products}: ProductGridProps) {
         return (
           <Card key={product.id} className="group min-w-0">
             <div className="aspect-square overflow-hidden bg-gray-50">
-              <img
+              <ProductImage
                 src={product.imageUrl}
                 alt={product.name}
+                label={product.name}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                referrerPolicy="no-referrer"
               />
             </div>
             <div className="space-y-3 p-3">
