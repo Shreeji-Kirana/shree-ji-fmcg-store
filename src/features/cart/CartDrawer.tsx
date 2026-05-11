@@ -9,10 +9,23 @@ interface CartDrawerProps {
   onClose: () => void;
   onCheckout: () => void;
   deliveryFee: number;
+  minOrder?: number | null;
+  deliveryError?: string | null;
+  isDeliveryLoading?: boolean;
 }
 
-export function CartDrawer({isOpen, onClose, onCheckout, deliveryFee}: CartDrawerProps) {
+export function CartDrawer({
+  isOpen,
+  onClose,
+  onCheckout,
+  deliveryFee,
+  minOrder,
+  deliveryError,
+  isDeliveryLoading = false,
+}: CartDrawerProps) {
   const {items, subtotal, updateQuantity} = useCart();
+  const minimumOrderError = minOrder && subtotal < minOrder ? `Minimum order for your area is ₹${minOrder}` : null;
+  const checkoutError = minimumOrderError ?? deliveryError;
 
   if (!isOpen) {
     return null;
@@ -86,14 +99,19 @@ export function CartDrawer({isOpen, onClose, onCheckout, deliveryFee}: CartDrawe
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Delivery</span>
-                <span className="font-bold">₹{deliveryFee}</span>
+                <span className="font-bold">{isDeliveryLoading ? 'Checking...' : deliveryError ? '--' : `₹${deliveryFee}`}</span>
               </div>
               <div className="flex justify-between border-t border-gray-200 pt-3 text-lg">
                 <span className="font-black">Total</span>
                 <span className="font-black text-primary-700">₹{subtotal + deliveryFee}</span>
               </div>
             </div>
-            <Button fullWidth size="lg" className="mt-4" onClick={onCheckout}>
+            {checkoutError && (
+              <div className="mt-4 rounded-xl border border-red-100 bg-red-50 p-3 text-sm font-semibold text-red-700">
+                {checkoutError}
+              </div>
+            )}
+            <Button fullWidth size="lg" className="mt-4" onClick={onCheckout} disabled={isDeliveryLoading || Boolean(checkoutError)}>
               Checkout
             </Button>
           </footer>

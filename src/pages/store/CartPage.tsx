@@ -1,4 +1,5 @@
 import {ArrowLeft, ShoppingBag, Trash2} from 'lucide-react';
+import {useEffect, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {paths} from '../../app/paths';
 import {ProductImage} from '../../components/catalog/ProductImage';
@@ -6,13 +7,42 @@ import {Button} from '../../components/ui/Button';
 import {Card} from '../../components/ui/Card';
 import {QuantityStepper} from '../../features/cart/QuantityStepper';
 import {useCart} from '../../features/cart/CartContext';
-
-const defaultDeliveryFee = 30;
+import {
+  checkDeliveryAvailability,
+  getSelectedPincode,
+  type DeliveryAvailability,
+} from '../../services/delivery/deliveryService';
 
 export function CartPage() {
   const navigate = useNavigate();
   const {cart, items, itemCount, subtotal, updateQuantity, removeItem, clearCart} = useCart();
-  const total = subtotal + defaultDeliveryFee;
+  const [deliveryArea, setDeliveryArea] = useState<DeliveryAvailability | null>(null);
+  const [deliveryError, setDeliveryError] = useState<string | null>(null);
+  const [isDeliveryLoading, setIsDeliveryLoading] = useState(true);
+  const deliveryFee = deliveryArea?.deliveryFee ?? 0;
+  const total = subtotal + deliveryFee;
+  const minimumOrderError =
+    deliveryArea && subtotal < deliveryArea.minOrder ? `Minimum order for your area is ₹${deliveryArea.minOrder}` : null;
+  const checkoutError = minimumOrderError ?? deliveryError;
+
+  useEffect(() => {
+    const selectedPincode = getSelectedPincode();
+
+    if (!selectedPincode) {
+      setDeliveryArea(null);
+      setDeliveryError('Please verify your delivery pincode before checkout.');
+      setIsDeliveryLoading(false);
+      return;
+    }
+
+    setIsDeliveryLoading(true);
+    void checkDeliveryAvailability(selectedPincode)
+      .then((result) => {
+        setDeliveryArea(result.data);
+        setDeliveryError(result.isAvailable ? null : result.error);
+      })
+      .finally(() => setIsDeliveryLoading(false));
+  }, []);
 
   if (items.length === 0) {
     return (
@@ -100,14 +130,25 @@ export function CartPage() {
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">Delivery</span>
-            <span className="font-bold">₹{defaultDeliveryFee}</span>
+            <span className="font-bold">{isDeliveryLoading ? 'Checking...' : deliveryArea ? `₹${deliveryFee}` : '--'}</span>
           </div>
           <div className="flex justify-between border-t border-gray-100 pt-3 text-lg">
             <span className="font-black">Total</span>
             <span className="font-black text-primary-700">₹{total}</span>
           </div>
         </div>
-        <Button fullWidth size="lg" className="mt-5" onClick={() => navigate(paths.checkout)}>
+        {checkoutError && (
+          <div className="mt-4 rounded-xl border border-red-100 bg-red-50 p-3 text-sm font-semibold text-red-700">
+            {checkoutError}
+          </div>
+        )}
+        <Button
+          fullWidth
+          size="lg"
+          className="mt-5"
+          onClick={() => navigate(paths.checkout)}
+          disabled={isDeliveryLoading || Boolean(checkoutError)}
+        >
           Proceed to Checkout
         </Button>
         <Button fullWidth variant="ghost" className="mt-2 text-red-600" onClick={clearCart}>

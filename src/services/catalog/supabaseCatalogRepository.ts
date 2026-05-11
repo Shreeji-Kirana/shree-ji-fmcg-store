@@ -1,5 +1,5 @@
 import {supabase} from '../../lib/supabase/client';
-import type {CatalogProduct, Category, Product, ProductVariant, ServiceablePincode, StoreSettings} from '../../types';
+import type {CatalogProduct, Category, Product, ProductVariant, StoreSettings} from '../../types';
 import type {CatalogRepository} from './catalogRepository';
 import {setCachedCategories, setCachedProducts} from './catalogCache';
 
@@ -34,13 +34,6 @@ interface ProductVariantRow {
   mrp: number | string | null;
   stock_qty: number;
   sku: string | null;
-  is_active: boolean;
-}
-
-interface ServiceablePincodeRow {
-  pincode: string;
-  delivery_fee: number | string;
-  min_order: number | string;
   is_active: boolean;
 }
 
@@ -132,19 +125,6 @@ export const supabaseCatalogRepository: CatalogRepository = {
     return data ? mapCatalogProduct(data as unknown as ProductRow) : null;
   },
 
-  async getServiceablePincode(pincode) {
-    const client = getSupabaseClient();
-    const {data, error} = await client
-      .from('serviceable_pincodes')
-      .select('pincode, delivery_fee, min_order, is_active')
-      .eq('pincode', pincode)
-      .eq('is_active', true)
-      .maybeSingle();
-
-    if (error) throw error;
-    return data ? mapServiceablePincode(data as ServiceablePincodeRow) : null;
-  },
-
   async getStoreSettings() {
     const client = getSupabaseClient();
     const {data, error} = await client.from('settings').select('*').limit(1).maybeSingle();
@@ -210,15 +190,6 @@ function mapCatalogProduct(row: ProductRow): CatalogProduct {
 
 function getRelatedCategory(category: ProductRow['categories']) {
   return Array.isArray(category) ? category[0] : category;
-}
-
-function mapServiceablePincode(row: ServiceablePincodeRow): ServiceablePincode {
-  return {
-    pincode: row.pincode,
-    deliveryFee: Number(row.delivery_fee),
-    minOrder: Number(row.min_order),
-    isActive: row.is_active,
-  };
 }
 
 function mapSettings(row: SettingsRow | null): StoreSettings {

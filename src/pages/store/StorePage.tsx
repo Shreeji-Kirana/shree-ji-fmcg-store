@@ -5,7 +5,14 @@ import {Button} from '../../components/ui/Button';
 import {CategoryCardSkeleton} from '../../components/skeletons/CategoryCardSkeleton';
 import {ProductCardSkeleton} from '../../components/skeletons/ProductCardSkeleton';
 import {catalogRepository, getCachedCategories, getCachedProducts} from '../../services/catalog/catalogRepository';
-import type {CatalogProduct, Category, ServiceablePincode} from '../../types';
+import {
+  checkDeliveryAvailability,
+  clearSelectedPincode,
+  getSelectedPincode,
+  saveSelectedPincode,
+  type DeliveryAvailability,
+} from '../../services/delivery/deliveryService';
+import type {CatalogProduct, Category} from '../../types';
 import {SectionRow} from '../../features/catalog/SectionRow';
 import {paths} from '../../app/paths';
 
@@ -18,8 +25,10 @@ export function StorePage() {
   const [isCategoryLoading, setIsCategoryLoading] = useState(categories.length === 0);
   const [isProductLoading, setIsProductLoading] = useState(products.length === 0);
   const [isSearchLoading, setIsSearchLoading] = useState(false);
-  const [pincode, setPincode] = useState('');
-  const [serviceArea, setServiceArea] = useState<ServiceablePincode | null | undefined>();
+  const [pincode, setPincode] = useState(() => getSelectedPincode() ?? '');
+  const [serviceArea, setServiceArea] = useState<DeliveryAvailability | null | undefined>();
+  const [isDeliveryChecking, setIsDeliveryChecking] = useState(false);
+  const [deliveryError, setDeliveryError] = useState<string | null>(null);
 
   useEffect(() => {
     setIsCategoryLoading(categories.length === 0);
@@ -92,10 +101,26 @@ export function StorePage() {
   async function checkPincode() {
     if (pincode.length !== 6) {
       setServiceArea(null);
+      setDeliveryError('Please enter a valid 6-digit pincode.');
       return;
     }
 
-    setServiceArea(await catalogRepository.getServiceablePincode(pincode));
+    setIsDeliveryChecking(true);
+    setDeliveryError(null);
+
+    const result = await checkDeliveryAvailability(pincode);
+    setIsDeliveryChecking(false);
+
+    if (result.isAvailable && result.data) {
+      saveSelectedPincode(result.data.pincode);
+      setPincode(result.data.pincode);
+      setServiceArea(result.data);
+      return;
+    }
+
+    clearSelectedPincode();
+    setServiceArea(null);
+    setDeliveryError(result.error);
   }
 
   return (
@@ -143,19 +168,21 @@ export function StorePage() {
               onChange={(event) => {
                 setPincode(event.target.value.replace(/\D/g, '').slice(0, 6));
                 setServiceArea(undefined);
+                setDeliveryError(null);
               }}
             />
-            <Button className="min-[380px]:w-auto" onClick={checkPincode}>
-              Verify
+            <Button className="min-[380px]:w-auto" onClick={checkPincode} disabled={isDeliveryChecking}>
+              {isDeliveryChecking ? 'Checking...' : 'Verify'}
             </Button>
           </div>
           {serviceArea !== undefined && (
             <p className={`mt-3 text-xs font-bold ${serviceArea ? 'text-green-700' : 'text-red-600'}`}>
               {serviceArea
                 ? `Delivery available. Fee ₹${serviceArea.deliveryFee}, min order ₹${serviceArea.minOrder}.`
-                : 'Delivery is not available for this pincode yet.'}
+                : deliveryError ?? 'Delivery is not available for this pincode yet.'}
             </p>
           )}
+          {serviceArea === undefined && deliveryError && <p className="mt-3 text-xs font-bold text-red-600">{deliveryError}</p>}
         </div>
       </section>
 
