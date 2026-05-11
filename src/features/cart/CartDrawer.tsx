@@ -46,12 +46,14 @@ export function CartDrawer({isOpen, onClose, onCheckout, deliveryFee}: CartDrawe
                   key={item.product_variant_id}
                   className="flex min-w-0 gap-3 rounded-xl border border-gray-100 p-3 sm:gap-4"
                 >
-                  <ProductImage
-                    src={item.image_url}
-                    alt={item.product_name}
-                    label={item.product_name}
-                    className="h-14 w-14 shrink-0 rounded-lg object-cover sm:h-16 sm:w-16"
-                  />
+                  <div className="aspect-square h-14 w-14 shrink-0 overflow-hidden rounded-button bg-accent-100 p-1.5 sm:h-16 sm:w-16">
+                    <ProductImage
+                      src={item.image_url}
+                      alt={item.product_name}
+                      label={item.product_name}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">

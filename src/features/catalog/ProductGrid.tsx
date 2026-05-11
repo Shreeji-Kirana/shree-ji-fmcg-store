@@ -34,7 +34,7 @@ export const ProductCard: React.FC<{product: CatalogProduct; className?: string}
     <Card
       className={`group flex h-full min-w-0 flex-col rounded-card border-line bg-surface shadow-card hover:border-primary-300 hover:shadow-card-hover lg:hover:-translate-y-0.5 ${className}`}
     >
-      <div className="aspect-square bg-accent-100 p-2.5 sm:p-3">
+      <div className="aspect-square overflow-hidden bg-accent-100 p-2.5 sm:p-3">
         <ProductImage
           src={product.imageUrl}
           alt={product.name}

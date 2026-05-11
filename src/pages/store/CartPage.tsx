@@ -48,12 +48,14 @@ export function CartPage() {
           {items.map((item) => (
             <Card key={item.product_variant_id} className="p-3 sm:p-4">
               <div className="flex min-w-0 gap-3 sm:gap-4">
-                <ProductImage
-                  src={item.image_url}
-                  alt={item.product_name}
-                  label={item.product_name}
-                  className="h-16 w-16 shrink-0 rounded-xl object-cover sm:h-20 sm:w-20"
-                />
+                <div className="aspect-square h-16 w-16 shrink-0 overflow-hidden rounded-card bg-accent-100 p-1.5 sm:h-20 sm:w-20">
+                  <ProductImage
+                    src={item.image_url}
+                    alt={item.product_name}
+                    label={item.product_name}
+                    className="h-full w-full object-contain"
+                  />
+                </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 justify-between gap-3">
                     <div className="min-w-0">

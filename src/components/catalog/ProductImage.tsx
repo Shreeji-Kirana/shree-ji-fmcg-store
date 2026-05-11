@@ -16,8 +16,12 @@ export function ProductImage({src, alt, label, className = ''}: ProductImageProp
 
   if (!src || didFail) {
     return (
-      <div className={`flex items-center justify-center bg-primary-50 ${className}`} aria-hidden="true">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-primary-200 bg-white text-center text-xs font-black uppercase tracking-widest text-primary-700 shadow-sm">
+      <div
+        className={`flex items-center justify-center bg-accent-100 ${className}`}
+        style={{width: '100%', height: '100%', objectFit: 'contain'}}
+        aria-hidden="true"
+      >
+        <div className="flex h-12 w-12 items-center justify-center rounded-button border border-primary-200 bg-surface text-center text-xs font-black uppercase text-primary-700 shadow-sm">
           {label.slice(0, 2)}
         </div>
       </div>
@@ -29,6 +33,7 @@ export function ProductImage({src, alt, label, className = ''}: ProductImageProp
       src={src}
       alt={alt}
       className={className}
+      style={{width: '100%', height: '100%', objectFit: 'contain'}}
       referrerPolicy="no-referrer"
       loading="lazy"
       decoding="async"

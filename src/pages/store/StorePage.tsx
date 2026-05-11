@@ -249,13 +249,15 @@ export function StorePage() {
 function CategoryVisual({category}: {category: Category}) {
   if (category.imageUrl) {
     return (
-      <img
-        src={category.imageUrl}
-        alt=""
-        className="mx-auto aspect-square w-full max-w-[64px] rounded-button bg-accent-100 object-contain p-2"
-        loading="lazy"
-        decoding="async"
-      />
+      <span className="mx-auto block aspect-square w-full max-w-[64px] overflow-hidden rounded-button bg-accent-100 p-2">
+        <img
+          src={category.imageUrl}
+          alt=""
+          className="h-full w-full object-contain"
+          loading="lazy"
+          decoding="async"
+        />
+      </span>
     );
   }
 

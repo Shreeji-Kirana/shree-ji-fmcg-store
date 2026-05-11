@@ -12,6 +12,7 @@ import type React from 'react';
 import {useEffect, useMemo, useState} from 'react';
 import {Link, NavLink, Outlet, useNavigate} from 'react-router-dom';
 import {Button} from '../ui/Button';
+import {ProductImage} from '../catalog/ProductImage';
 import {useCart} from '../../features/cart/CartContext';
 import {paths} from '../../app/paths';
 import {FloatingCartButton} from '../../features/cart/FloatingCartButton';
@@ -23,7 +24,7 @@ interface AppShellProps {
 }
 
 type SearchItem =
-  | {type: 'product'; id: string; label: string; meta?: string; href: string}
+  | {type: 'product'; id: string; label: string; meta?: string; href: string; imageUrl?: string}
   | {type: 'category'; id: string; label: string; href: string}
   | {type: 'term'; id: string; label: string};
 
@@ -243,6 +244,7 @@ function StoreSearch({
           label: product.name,
           meta: product.category?.name ?? product.brand,
           href: product.category?.slug ? paths.category(product.category.slug) : paths.store,
+          imageUrl: product.imageUrl,
         })),
         ...categoryMatches,
         {type: 'term' as const, id: `term:${trimmedQuery}`, label: trimmedQuery},
@@ -335,9 +337,21 @@ function StoreSearch({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => selectItem(item)}
               >
-                <span className="min-w-0">
-                  <span className="block truncate font-semibold">{item.label}</span>
-                  {'meta' in item && item.meta && <span className="block truncate text-xs font-medium text-accent-500">{item.meta}</span>}
+                <span className="flex min-w-0 items-center gap-3">
+                  {item.type === 'product' && (
+                    <span className="block aspect-square h-11 w-11 shrink-0 overflow-hidden rounded-button bg-accent-100 p-1">
+                      <ProductImage
+                        src={item.imageUrl}
+                        alt={item.label}
+                        label={item.label}
+                        className="h-full w-full object-contain"
+                      />
+                    </span>
+                  )}
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{item.label}</span>
+                    {'meta' in item && item.meta && <span className="block truncate text-xs font-medium text-accent-500">{item.meta}</span>}
+                  </span>
                 </span>
                 <ArrowRight size={15} className="shrink-0 text-accent-500" />
               </button>
