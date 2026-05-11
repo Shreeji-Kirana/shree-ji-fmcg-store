@@ -14,7 +14,7 @@ export function FloatingCartButton() {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 sm:bottom-6">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[4.75rem] z-40 flex justify-center px-4 sm:bottom-6">
       <button
         type="button"
         className="pointer-events-auto flex w-full max-w-sm items-center justify-between gap-3 rounded-2xl bg-accent-900 px-4 py-3 text-white shadow-2xl shadow-gray-900/20 ring-1 ring-white/20"

@@ -23,31 +23,31 @@ export function ProductGrid({products}: ProductGridProps) {
   }
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(9.75rem,100%),1fr))] gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
       {products.map((product) => {
         const defaultVariant = product.variants[0];
 
         return (
-          <Card key={product.id} className="group min-w-0">
-            <div className="aspect-square overflow-hidden bg-gray-50">
+          <Card key={product.id} className="group min-w-0 rounded-xl border-[#eceee5] shadow-[0_2px_10px_rgba(31,41,55,0.04)]">
+            <div className="aspect-square overflow-hidden bg-[#f2f4ef]">
               <ProductImage
                 src={product.imageUrl}
                 alt={product.name}
                 label={product.name}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="h-full w-full object-contain p-2.5 transition-transform duration-500 group-hover:scale-105"
               />
             </div>
-            <div className="space-y-3 p-3">
+            <div className="space-y-2.5 p-2.5">
               <div>
-                <p className="line-clamp-2 min-h-10 break-words text-sm font-black leading-5 text-gray-950">{product.name}</p>
-                <p className="text-xs font-semibold text-gray-500">
+                <p className="line-clamp-2 min-h-9 break-words text-sm font-semibold leading-4.5 text-gray-900">{product.name}</p>
+                <p className="text-[11px] font-semibold text-gray-500">
                   {product.variants.length > 1 ? `${product.variants.length} variants` : defaultVariant?.variantName}
                 </p>
               </div>
               {defaultVariant && (
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-lg font-black text-primary-700">₹{defaultVariant.price}</p>
+                    <p className="text-base font-bold text-gray-900">₹{defaultVariant.price}</p>
                     <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">
                       Stock {defaultVariant.stockQty}
                     </p>
@@ -56,11 +56,11 @@ export function ProductGrid({products}: ProductGridProps) {
                 </div>
               )}
               {product.variants.length > 1 && (
-                <div className="grid gap-2 border-t border-gray-100 pt-3">
+                <div className="grid gap-1.5 border-t border-gray-100 pt-2.5">
                   {product.variants.slice(1).map((variant) => (
                     <div
                       key={variant.id}
-                      className="flex min-w-0 items-center justify-between gap-2 rounded-lg bg-gray-50 px-2 py-1.5 text-left text-xs font-bold"
+                      className="flex min-w-0 items-center justify-between gap-2 rounded-lg bg-[#f6f7f3] px-2 py-1.5 text-left text-[11px] font-bold"
                     >
                       <div className="min-w-0">
                         <p className="truncate">{variant.variantName}</p>

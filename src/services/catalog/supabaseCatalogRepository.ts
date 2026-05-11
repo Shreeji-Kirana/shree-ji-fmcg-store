@@ -1,7 +1,7 @@
 import {supabase} from '../../lib/supabase/client';
 import type {CatalogProduct, Category, Product, ProductVariant, ServiceablePincode, StoreSettings} from '../../types';
-import {buildCatalogProducts, categories, serviceablePincodes, storeSettings as fallbackSettings} from './mockCatalog';
 import type {CatalogRepository} from './catalogRepository';
+import {setCachedCategories, setCachedProducts} from './catalogCache';
 
 interface CategoryRow {
   id: string;
@@ -55,40 +55,25 @@ interface SettingsRow {
 
 export const supabaseCatalogRepository: CatalogRepository = {
   async listCategories() {
-    return withCatalogFallback('listCategories', () => categories.filter((category) => category.isActive), async () => {
-      const client = getSupabaseClient();
-      const {data, error} = await client
-        .from('categories')
-        .select('id, name, slug, image_url, is_active')
-        .eq('is_active', true)
-        .order('name');
+    const client = getSupabaseClient();
+    const {data, error} = await client
+      .from('categories')
+      .select('id, name, slug, image_url, is_active')
+      .eq('is_active', true)
+      .order('name');
 
-      if (error) throw error;
-      return (data ?? []).map(mapCategory);
-    });
+    if (error) throw error;
+    const result = (data ?? []).map(mapCategory);
+    setCachedCategories(result);
+    return result;
   },
 
   async listProducts(params = {}) {
-    return withCatalogFallback('listProducts', () => {
-      let result = buildCatalogProducts();
-
-      if (params.categorySlug) {
-        const category = categories.find((item) => item.slug === params.categorySlug);
-        result = category ? result.filter((product) => product.categoryId === category.id) : [];
-      }
-
-      if (params.search?.trim()) {
-        const query = params.search.trim().toLowerCase();
-        result = result.filter((product) => product.name.toLowerCase().includes(query));
-      }
-
-      return result;
-    }, async () => {
-      const client = getSupabaseClient();
-      let query = client
-        .from('products')
-        .select(
-          `
+    const client = getSupabaseClient();
+    let query = client
+      .from('products')
+      .select(
+        `
           id,
           category_id,
           name,
@@ -100,35 +85,33 @@ export const supabaseCatalogRepository: CatalogRepository = {
           categories!inner(id, name, slug, image_url, is_active),
           product_variants(id, product_id, variant_name, unit_value, unit_type, price, mrp, stock_qty, sku, is_active)
         `,
-        )
-        .eq('is_active', true)
-        .eq('categories.is_active', true)
-        .order('name');
+      )
+      .eq('is_active', true)
+      .eq('categories.is_active', true)
+      .order('name');
 
-      if (params.categorySlug) {
-        query = query.eq('categories.slug', params.categorySlug);
-      }
+    if (params.categorySlug) {
+      query = query.eq('categories.slug', params.categorySlug);
+    }
 
-      if (params.search?.trim()) {
-        query = query.ilike('name', `%${params.search.trim()}%`);
-      }
+    if (params.search?.trim()) {
+      query = query.ilike('name', `%${params.search.trim()}%`);
+    }
 
-      const {data, error} = await query;
-      if (error) throw error;
+    const {data, error} = await query;
+    if (error) throw error;
 
-      return (data ?? []).map((row) => mapCatalogProduct(row as unknown as ProductRow));
-    });
+    const result = (data ?? []).map((row) => mapCatalogProduct(row as unknown as ProductRow));
+    setCachedProducts(params, result);
+    return result;
   },
 
   async getProductBySlug(slug) {
-    return withCatalogFallback('getProductBySlug', () => {
-      return buildCatalogProducts().find((product) => product.slug === slug) ?? null;
-    }, async () => {
-      const client = getSupabaseClient();
-      const {data, error} = await client
-        .from('products')
-        .select(
-          `
+    const client = getSupabaseClient();
+    const {data, error} = await client
+      .from('products')
+      .select(
+        `
           id,
           category_id,
           name,
@@ -140,41 +123,34 @@ export const supabaseCatalogRepository: CatalogRepository = {
           categories(id, name, slug, image_url, is_active),
           product_variants(id, product_id, variant_name, unit_value, unit_type, price, mrp, stock_qty, sku, is_active)
         `,
-        )
-        .eq('slug', slug)
-        .eq('is_active', true)
-        .maybeSingle();
+      )
+      .eq('slug', slug)
+      .eq('is_active', true)
+      .maybeSingle();
 
-      if (error) throw error;
-      return data ? mapCatalogProduct(data as unknown as ProductRow) : null;
-    });
+    if (error) throw error;
+    return data ? mapCatalogProduct(data as unknown as ProductRow) : null;
   },
 
   async getServiceablePincode(pincode) {
-    return withCatalogFallback('getServiceablePincode', () => {
-      return serviceablePincodes.find((item) => item.pincode === pincode && item.isActive) ?? null;
-    }, async () => {
-      const client = getSupabaseClient();
-      const {data, error} = await client
-        .from('serviceable_pincodes')
-        .select('pincode, delivery_fee, min_order, is_active')
-        .eq('pincode', pincode)
-        .eq('is_active', true)
-        .maybeSingle();
+    const client = getSupabaseClient();
+    const {data, error} = await client
+      .from('serviceable_pincodes')
+      .select('pincode, delivery_fee, min_order, is_active')
+      .eq('pincode', pincode)
+      .eq('is_active', true)
+      .maybeSingle();
 
-      if (error) throw error;
-      return data ? mapServiceablePincode(data as ServiceablePincodeRow) : null;
-    });
+    if (error) throw error;
+    return data ? mapServiceablePincode(data as ServiceablePincodeRow) : null;
   },
 
   async getStoreSettings() {
-    return withCatalogFallback('getStoreSettings', () => fallbackSettings, async () => {
-      const client = getSupabaseClient();
-      const {data, error} = await client.from('settings').select('*').limit(1).maybeSingle();
+    const client = getSupabaseClient();
+    const {data, error} = await client.from('settings').select('*').limit(1).maybeSingle();
 
-      if (error) throw error;
-      return mapSettings(data as SettingsRow | null);
-    });
+    if (error) throw error;
+    return mapSettings(data as SettingsRow | null);
   },
 };
 
@@ -184,15 +160,6 @@ function getSupabaseClient() {
   }
 
   return supabase;
-}
-
-async function withCatalogFallback<T>(operation: keyof CatalogRepository, fallback: () => T, callback: () => Promise<T>): Promise<T> {
-  try {
-    return await callback();
-  } catch (error) {
-    console.warn(`Supabase catalog ${operation} failed. Falling back to local catalog.`, error);
-    return fallback();
-  }
 }
 
 function mapCategory(row: CategoryRow): Category {
@@ -256,11 +223,11 @@ function mapServiceablePincode(row: ServiceablePincodeRow): ServiceablePincode {
 
 function mapSettings(row: SettingsRow | null): StoreSettings {
   return {
-    storeName: row?.store_name || fallbackSettings.storeName,
-    whatsappNumber: row?.whatsapp_number || fallbackSettings.whatsappNumber,
-    supportNumber: row?.support_number || fallbackSettings.supportNumber,
-    upiId: row?.upi_id || fallbackSettings.upiId,
-    codEnabled: row?.cod_enabled ?? fallbackSettings.codEnabled,
-    deliveryEnabled: row?.delivery_enabled ?? fallbackSettings.deliveryEnabled,
+    storeName: row?.store_name || 'ShreeJi Store',
+    whatsappNumber: row?.whatsapp_number || '',
+    supportNumber: row?.support_number || '',
+    upiId: row?.upi_id || '',
+    codEnabled: row?.cod_enabled ?? true,
+    deliveryEnabled: row?.delivery_enabled ?? true,
   };
 }

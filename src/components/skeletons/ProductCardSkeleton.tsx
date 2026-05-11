@@ -4,16 +4,16 @@ import {SkeletonText} from './SkeletonText';
 
 export function ProductCardSkeleton() {
   return (
-    <Card className="min-w-0">
+    <Card className="min-w-0 rounded-xl">
       <SkeletonBox className="aspect-square rounded-none" />
-      <div className="space-y-3 p-3">
+      <div className="space-y-2.5 p-2.5">
         <SkeletonText lines={2} />
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0 flex-1 space-y-2">
-            <SkeletonBox className="h-5 w-20" />
+            <SkeletonBox className="h-4 w-16" />
             <SkeletonBox className="h-2.5 w-16" />
           </div>
-          <SkeletonBox className="h-9 w-9 rounded-lg" />
+          <SkeletonBox className="h-8 w-8 rounded-lg" />
         </div>
       </div>
     </Card>

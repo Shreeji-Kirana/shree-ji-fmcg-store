@@ -1,6 +1,7 @@
 import {ArrowLeft, ShoppingBag, Trash2} from 'lucide-react';
 import {useNavigate} from 'react-router-dom';
 import {paths} from '../../app/paths';
+import {ProductImage} from '../../components/catalog/ProductImage';
 import {Button} from '../../components/ui/Button';
 import {Card} from '../../components/ui/Card';
 import {QuantityStepper} from '../../features/cart/QuantityStepper';
@@ -47,11 +48,11 @@ export function CartPage() {
           {items.map((item) => (
             <Card key={item.product_variant_id} className="p-3 sm:p-4">
               <div className="flex min-w-0 gap-3 sm:gap-4">
-                <img
+                <ProductImage
                   src={item.image_url}
                   alt={item.product_name}
+                  label={item.product_name}
                   className="h-16 w-16 shrink-0 rounded-xl object-cover sm:h-20 sm:w-20"
-                  referrerPolicy="no-referrer"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 justify-between gap-3">
