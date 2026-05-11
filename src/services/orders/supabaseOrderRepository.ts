@@ -29,9 +29,13 @@ interface OrderRow {
 export const supabaseOrderRepository: OrderRepository = {
   async createGuestOrder(input) {
     const client = getSupabaseClient();
-    const {data: order, error: orderError} = await client
+    const orderId = crypto.randomUUID();
+    const now = new Date().toISOString();
+
+    const {error: orderError} = await client
       .from('orders')
       .insert({
+        id: orderId,
         customer_name: input.customerName,
         phone: input.phone,
         address_line_1: input.addressLine1,
@@ -47,16 +51,14 @@ export const supabaseOrderRepository: OrderRepository = {
         total: input.total,
         order_status: 'pending',
         notes: input.notes || null,
-      })
-      .select('*')
-      .single();
+      });
 
     if (orderError) {
       throw new Error(`Could not create order: ${orderError.message}`);
     }
 
     const orderItems = input.items.map((item) => ({
-      order_id: order.id,
+      order_id: orderId,
       product_variant_id: item.productVariantId,
       product_name_snapshot: item.productNameSnapshot,
       variant_snapshot: item.variantSnapshot,
@@ -71,7 +73,7 @@ export const supabaseOrderRepository: OrderRepository = {
       throw new Error(`Order was created, but items could not be saved: ${itemsError.message}`);
     }
 
-    return mapOrder(order as OrderRow);
+    return createLocalOrderConfirmation(input, orderId, now);
   },
 
   async listRecentOrders() {
@@ -117,5 +119,28 @@ function mapOrder(row: OrderRow): Order {
     notes: row.notes ?? undefined,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+  };
+}
+
+function createLocalOrderConfirmation(input: CreateOrderInput, orderId: string, now: string): Order {
+  return {
+    id: orderId,
+    customerName: input.customerName,
+    phone: input.phone,
+    addressLine1: input.addressLine1,
+    addressLine2: input.addressLine2 || undefined,
+    landmark: input.landmark || undefined,
+    city: input.city,
+    state: input.state,
+    pincode: input.pincode,
+    paymentMethod: input.paymentMethod,
+    paymentStatus: 'pending',
+    subtotal: input.subtotal,
+    deliveryFee: input.deliveryFee,
+    total: input.total,
+    orderStatus: 'pending',
+    notes: input.notes || undefined,
+    createdAt: now,
+    updatedAt: now,
   };
 }
