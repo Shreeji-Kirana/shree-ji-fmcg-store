@@ -1,7 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: Inter, Poppins, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-page: #f8f8f6;
+  --color-surface: #ffffff;
+  --color-line: rgba(0, 0, 0, 0.08);
   --color-primary-50: #fffdf0;
   --color-primary-100: #fff8cc;
   --color-primary-200: #ffef88;
@@ -23,6 +26,12 @@
   --color-accent-700: #52525b;
   --color-accent-800: #3f3f46;
   --color-accent-900: #18181b;
+
+  --radius-button: 8px;
+  --radius-card: 12px;
+
+  --shadow-card: 0 2px 12px rgba(24, 24, 27, 0.05);
+  --shadow-card-hover: 0 10px 26px rgba(24, 24, 27, 0.08);
 
   --animate-bounce-slow: bounce-slow 3s infinite;
   --animate-skeleton-shimmer: skeleton-shimmer 1.35s linear infinite;
@@ -56,6 +65,7 @@
 
   body {
     @apply antialiased;
+    background: var(--color-page);
     width: 100%;
     min-width: 0;
     overflow-x: hidden;

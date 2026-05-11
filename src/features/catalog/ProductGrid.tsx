@@ -1,4 +1,5 @@
-import {Plus} from 'lucide-react';
+import {ChevronDown, Plus} from 'lucide-react';
+import type React from 'react';
 import {ProductImage} from '../../components/catalog/ProductImage';
 import {Button} from '../../components/ui/Button';
 import {Card} from '../../components/ui/Card';
@@ -11,71 +12,89 @@ interface ProductGridProps {
 }
 
 export function ProductGrid({products}: ProductGridProps) {
-  const {addVariant, getVariantQuantity, updateQuantity} = useCart();
-
   if (products.length === 0) {
-    return (
-      <div className="rounded-xl border border-dashed border-gray-200 bg-white p-6 text-center sm:p-10">
-        <p className="font-bold text-gray-800">No products found</p>
-        <p className="mt-1 text-sm text-gray-500">Try another search or category.</p>
-      </div>
-    );
+    return <EmptyProducts />;
   }
 
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
-      {products.map((product) => {
-        const defaultVariant = product.variants[0];
-
-        return (
-          <Card key={product.id} className="group min-w-0 rounded-xl border-[#eceee5] shadow-[0_2px_10px_rgba(31,41,55,0.04)]">
-            <div className="aspect-square overflow-hidden bg-[#f2f4ef]">
-              <ProductImage
-                src={product.imageUrl}
-                alt={product.name}
-                label={product.name}
-                className="h-full w-full object-contain p-2.5 transition-transform duration-500 group-hover:scale-105"
-              />
-            </div>
-            <div className="space-y-2.5 p-2.5">
-              <div>
-                <p className="line-clamp-2 min-h-9 break-words text-sm font-semibold leading-4.5 text-gray-900">{product.name}</p>
-                <p className="text-[11px] font-semibold text-gray-500">
-                  {product.variants.length > 1 ? `${product.variants.length} variants` : defaultVariant?.variantName}
-                </p>
-              </div>
-              {defaultVariant && (
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-base font-bold text-gray-900">₹{defaultVariant.price}</p>
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">
-                      Stock {defaultVariant.stockQty}
-                    </p>
-                  </div>
-                  <VariantCartControl product={product} variant={defaultVariant} compact={false} />
-                </div>
-              )}
-              {product.variants.length > 1 && (
-                <div className="grid gap-1.5 border-t border-gray-100 pt-2.5">
-                  {product.variants.slice(1).map((variant) => (
-                    <div
-                      key={variant.id}
-                      className="flex min-w-0 items-center justify-between gap-2 rounded-lg bg-[#f6f7f3] px-2 py-1.5 text-left text-[11px] font-bold"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate">{variant.variantName}</p>
-                        <p className="text-primary-700">₹{variant.price}</p>
-                      </div>
-                      <VariantCartControl product={product} variant={variant} compact />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </Card>
-        );
-      })}
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(160px,1fr))] xl:gap-4">
+      {products.map((product) => (
+        <ProductCard key={product.id} product={product} />
+      ))}
     </div>
+  );
+}
+
+export const ProductCard: React.FC<{product: CatalogProduct; className?: string}> = ({product, className = ''}) => {
+  const {addVariant, getVariantQuantity, updateQuantity} = useCart();
+  const defaultVariant = product.variants[0];
+  const otherVariants = product.variants.slice(1, 3);
+
+  return (
+    <Card
+      className={`group flex h-full min-w-0 flex-col rounded-card border-line bg-surface shadow-card hover:border-primary-300 hover:shadow-card-hover lg:hover:-translate-y-0.5 ${className}`}
+    >
+      <div className="aspect-square bg-accent-100 p-2.5 sm:p-3">
+        <ProductImage
+          src={product.imageUrl}
+          alt={product.name}
+          label={product.name}
+          className="h-full w-full rounded-lg object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+        />
+      </div>
+
+      <div className="flex flex-1 flex-col gap-2.5 p-2.5 sm:p-3">
+        <div className="min-h-[3.65rem]">
+          {product.brand && <p className="truncate text-[11px] font-semibold uppercase text-accent-500">{product.brand}</p>}
+          <h3 className="line-clamp-2 break-words text-sm font-semibold leading-5 text-accent-900 sm:text-[15px]">
+            {product.name}
+          </h3>
+          <p className="mt-0.5 truncate text-xs font-medium text-accent-500">
+            {product.variants.length > 1 ? `${product.variants.length} variants` : defaultVariant?.variantName}
+          </p>
+        </div>
+
+        {defaultVariant && (
+          <div className="mt-auto space-y-2">
+            <div className="flex items-end justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-base font-bold leading-none text-accent-900">₹{defaultVariant.price}</p>
+                {defaultVariant.mrp && defaultVariant.mrp > defaultVariant.price && (
+                  <p className="mt-1 text-[11px] font-semibold text-accent-500 line-through">₹{defaultVariant.mrp}</p>
+                )}
+              </div>
+              <p className="shrink-0 rounded-full bg-accent-100 px-2 py-1 text-[10px] font-bold text-accent-500">
+                {defaultVariant.stockQty > 0 ? 'In stock' : 'Sold out'}
+              </p>
+            </div>
+            <VariantCartControl product={product} variant={defaultVariant} compact={false} />
+          </div>
+        )}
+
+        {otherVariants.length > 0 && (
+          <details className="group/options border-t border-line pt-2">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-accent-600">
+              <span>More options</span>
+              <ChevronDown size={14} className="transition-transform group-open/options:rotate-180" />
+            </summary>
+            <div className="mt-2 grid gap-1.5">
+              {otherVariants.map((variant) => (
+                <div
+                  key={variant.id}
+                  className="flex min-w-0 items-center justify-between gap-2 rounded-button bg-accent-100 px-2 py-1.5 text-left text-[11px] font-semibold"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-accent-800">{variant.variantName}</p>
+                    <p className="font-bold text-primary-800">₹{variant.price}</p>
+                  </div>
+                  <VariantCartControl product={product} variant={variant} compact />
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
+      </div>
+    </Card>
   );
 
   function VariantCartControl({
@@ -103,13 +122,23 @@ export function ProductGrid({products}: ProductGridProps) {
 
     return (
       <Button
-        size="icon"
-        className={compact ? 'h-7 w-7 rounded-lg' : 'h-9 w-9 rounded-lg'}
+        size={compact ? 'icon' : 'md'}
+        fullWidth={!compact}
+        className={compact ? 'h-7 w-7 rounded-button' : 'h-9 rounded-button px-3 text-sm font-semibold'}
         onClick={() => addVariant(product, variant)}
         aria-label={`Add ${product.name} ${variant.variantName}`}
       >
-        <Plus size={compact ? 14 : 18} />
+        {compact ? <Plus size={14} /> : '+ ADD'}
       </Button>
     );
   }
+};
+
+function EmptyProducts() {
+  return (
+    <div className="rounded-card border border-dashed border-line bg-surface p-6 text-center sm:p-10">
+      <p className="font-bold text-accent-800">No products found</p>
+      <p className="mt-1 text-sm text-accent-500">Try another search or category.</p>
+    </div>
+  );
 }

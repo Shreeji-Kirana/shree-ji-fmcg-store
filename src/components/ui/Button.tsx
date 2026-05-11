@@ -14,21 +14,21 @@ export const Button: React.FC<ButtonProps> = ({
   className = '',
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-medium transition-all focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed';
+  const baseStyles = 'inline-flex items-center justify-center gap-2 font-medium transition-all focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed';
   
   const variants = {
     primary: 'bg-primary-500 text-accent-900 hover:bg-primary-600 active:bg-primary-700 shadow-sm',
     secondary: 'bg-accent-900 text-white hover:bg-accent-800 active:bg-accent-700 shadow-sm',
-    outline: 'border-2 border-gray-200 bg-transparent hover:bg-gray-50 text-gray-700',
-    ghost: 'bg-transparent hover:bg-gray-100 text-gray-600 font-normal',
+    outline: 'border border-line bg-surface text-accent-700 hover:bg-accent-100',
+    ghost: 'bg-transparent text-accent-600 hover:bg-accent-100 font-normal',
     danger: 'bg-red-600 text-white hover:bg-red-700 active:bg-red-800 shadow-sm',
   };
 
   const sizes = {
-    sm: 'px-3 py-1.5 text-sm rounded-lg',
-    md: 'px-5 py-2.5 text-base rounded-xl',
-    lg: 'px-8 py-4 text-lg rounded-2xl',
-    icon: 'p-2 rounded-full',
+    sm: 'px-3 py-1.5 text-sm rounded-button',
+    md: 'px-5 py-2.5 text-base rounded-button',
+    lg: 'px-8 py-4 text-lg rounded-card',
+    icon: 'p-2 rounded-button',
   };
 
   return (

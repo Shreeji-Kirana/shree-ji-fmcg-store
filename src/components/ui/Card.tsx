@@ -10,8 +10,8 @@ export const Card: React.FC<CardProps> = ({ children, className = '', onClick })
   return (
     <div
       onClick={onClick}
-      className={`bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-all duration-300 ${
-        onClick ? 'cursor-pointer hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm' : ''
+      className={`overflow-hidden rounded-card border border-line bg-surface shadow-card transition-all duration-300 ${
+        onClick ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-card-hover active:translate-y-0 active:shadow-card' : ''
       } ${className}`}
     >
       {children}
