@@ -20,6 +20,7 @@ import {
   type FormattedOrderSummary,
   type OrderSummaryInput,
 } from '../../utils/orders/orderSummaryFormatter';
+import {sendWhatsAppOrderConfirmation} from '../../services/notifications/whatsappOrderConfirmationService';
 
 export function CheckoutPage() {
   const navigate = useNavigate();
@@ -141,6 +142,7 @@ export function CheckoutPage() {
       clearCart();
       setCreatedOrderSummary(summary);
       setCreatedOrder(order);
+      void sendWhatsAppConfirmation(orderInput.phone, summary);
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Could not create this order. Please try again.');
     } finally {
@@ -308,6 +310,23 @@ function safelyFormatOrderSummary(order: OrderSummaryInput) {
     return formatOrderSummary(order);
   } catch {
     return null;
+  }
+}
+
+async function sendWhatsAppConfirmation(phone: string, summary: FormattedOrderSummary | null) {
+  if (!summary) {
+    console.warn('WhatsApp confirmation skipped: order summary was unavailable');
+    return;
+  }
+
+  try {
+    await sendWhatsAppOrderConfirmation({
+      phone,
+      message: summary.whatsappSummary,
+    });
+    console.info('WhatsApp confirmation sent');
+  } catch (error) {
+    console.warn('WhatsApp confirmation failed', error);
   }
 }
 
