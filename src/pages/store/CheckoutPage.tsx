@@ -7,7 +7,7 @@ import {Input} from '../../components/ui/Input';
 import {Card} from '../../components/ui/Card';
 import {useCart} from '../../features/cart/CartContext';
 import {orderRepository} from '../../services/orders/orderRepository';
-import type {Order, PaymentMethod} from '../../types';
+import type {CreateOrderInput, Order, PaymentMethod} from '../../types';
 import {paths} from '../../app/paths';
 import {
   checkDeliveryAvailability,
@@ -15,6 +15,11 @@ import {
   saveSelectedPincode,
   type DeliveryAvailability,
 } from '../../services/delivery/deliveryService';
+import {
+  formatOrderSummary,
+  type FormattedOrderSummary,
+  type OrderSummaryInput,
+} from '../../utils/orders/orderSummaryFormatter';
 
 export function CheckoutPage() {
   const navigate = useNavigate();
@@ -22,6 +27,7 @@ export function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
+  const [createdOrderSummary, setCreatedOrderSummary] = useState<FormattedOrderSummary | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [deliveryArea, setDeliveryArea] = useState<DeliveryAvailability | null>(null);
   const [deliveryError, setDeliveryError] = useState<string | null>(null);
@@ -84,7 +90,7 @@ export function CheckoutPage() {
         return;
       }
 
-      const order = await orderRepository.createGuestOrder({
+      const orderInput: CreateOrderInput = {
         customerName: String(form.get('customerName')),
         phone: String(form.get('phone')),
         addressLine1: String(form.get('addressLine1')),
@@ -106,9 +112,34 @@ export function CheckoutPage() {
           quantity: item.quantity,
           total: item.price * item.quantity,
         })),
+      };
+
+      const order = await orderRepository.createGuestOrder(orderInput);
+      const summary = safelyFormatOrderSummary({
+        id: order.id,
+        customerName: orderInput.customerName,
+        phone: orderInput.phone,
+        addressLine1: orderInput.addressLine1,
+        addressLine2: orderInput.addressLine2,
+        landmark: orderInput.landmark,
+        city: orderInput.city,
+        state: orderInput.state,
+        pincode: orderInput.pincode,
+        paymentMethod: orderInput.paymentMethod,
+        subtotal: orderInput.subtotal,
+        deliveryFee: orderInput.deliveryFee,
+        total: orderInput.total,
+        items: orderInput.items.map((item) => ({
+          productNameSnapshot: item.productNameSnapshot,
+          variantSnapshot: item.variantSnapshot,
+          priceSnapshot: item.priceSnapshot,
+          quantity: item.quantity,
+          total: item.total,
+        })),
       });
 
       clearCart();
+      setCreatedOrderSummary(summary);
       setCreatedOrder(order);
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Could not create this order. Please try again.');
@@ -124,14 +155,23 @@ export function CheckoutPage() {
           <CheckCircle2 size={44} />
         </div>
         <div>
-          <h1 className="text-3xl font-black text-accent-900">Order Confirmed</h1>
+          <h1 className="text-3xl font-black text-accent-900">✅ Order Confirmed</h1>
           <p className="mt-2 text-sm font-medium text-gray-500">Order ID {createdOrder.id}</p>
         </div>
         <Card className="w-full p-4 text-left sm:p-5">
-          <p className="text-sm font-bold">Customer</p>
-          <p className="text-sm text-gray-600">{createdOrder.customerName}</p>
-          <p className="mt-4 text-sm font-bold">Total</p>
-          <p className="text-2xl font-black text-primary-700">₹{createdOrder.total}</p>
+          {createdOrderSummary ? (
+            <>
+              <p className="text-sm font-bold text-accent-900">{createdOrderSummary.shortSummary}</p>
+              <pre className="mt-4 whitespace-pre-wrap font-sans text-sm leading-6 text-gray-700">{createdOrderSummary.plainTextSummary}</pre>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-bold">Customer</p>
+              <p className="text-sm text-gray-600">{createdOrder.customerName}</p>
+              <p className="mt-4 text-sm font-bold">Total</p>
+              <p className="text-2xl font-black text-primary-700">₹{createdOrder.total}</p>
+            </>
+          )}
           {createdOrder.paymentMethod === 'upi' && (
             <div className="mt-4 rounded-xl bg-accent-50 p-4 text-center">
               <QrCode className="mx-auto text-accent-700" size={72} />
@@ -261,6 +301,14 @@ export function CheckoutPage() {
       </Card>
     </div>
   );
+}
+
+function safelyFormatOrderSummary(order: OrderSummaryInput) {
+  try {
+    return formatOrderSummary(order);
+  } catch {
+    return null;
+  }
 }
 
 function PaymentOption({
