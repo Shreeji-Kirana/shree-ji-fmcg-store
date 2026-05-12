@@ -1,6 +1,6 @@
 import {ArrowLeft, CheckCircle2, QrCode, Truck} from 'lucide-react';
 import type React from 'react';
-import {FormEvent, useState} from 'react';
+import {FormEvent, useEffect, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {Button} from '../../components/ui/Button';
 import {Input} from '../../components/ui/Input';
@@ -9,8 +9,12 @@ import {useCart} from '../../features/cart/CartContext';
 import {orderRepository} from '../../services/orders/orderRepository';
 import type {Order, PaymentMethod} from '../../types';
 import {paths} from '../../app/paths';
-
-const defaultDeliveryFee = 30;
+import {
+  checkDeliveryAvailability,
+  getSelectedPincode,
+  saveSelectedPincode,
+  type DeliveryAvailability,
+} from '../../services/delivery/deliveryService';
 
 export function CheckoutPage() {
   const navigate = useNavigate();
@@ -19,14 +23,52 @@ export function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [deliveryArea, setDeliveryArea] = useState<DeliveryAvailability | null>(null);
+  const [deliveryError, setDeliveryError] = useState<string | null>(null);
+  const [isDeliveryLoading, setIsDeliveryLoading] = useState(true);
+  const [selectedPincode] = useState(() => getSelectedPincode() ?? '');
+  const deliveryFee = deliveryArea?.deliveryFee ?? 0;
+  const minimumOrderError =
+    deliveryArea && subtotal < deliveryArea.minOrder ? `Minimum order for your area is ₹${deliveryArea.minOrder}` : null;
+
+  useEffect(() => {
+    if (!selectedPincode) {
+      setDeliveryArea(null);
+      setDeliveryError('Please verify your delivery pincode before checkout.');
+      setIsDeliveryLoading(false);
+      return;
+    }
+
+    setIsDeliveryLoading(true);
+    void checkDeliveryAvailability(selectedPincode)
+      .then((result) => {
+        setDeliveryArea(result.data);
+        setDeliveryError(result.isAvailable ? null : result.error);
+      })
+      .finally(() => setIsDeliveryLoading(false));
+  }, [selectedPincode]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const submittedPincode = String(form.get('pincode'));
     setIsSubmitting(true);
     setSubmitError(null);
 
     try {
+      const deliveryResult = await checkDeliveryAvailability(submittedPincode);
+
+      if (!deliveryResult.isAvailable || !deliveryResult.data) {
+        setDeliveryArea(null);
+        setDeliveryError(deliveryResult.error);
+        setSubmitError(deliveryResult.error ?? 'Delivery is not available for this pincode yet.');
+        return;
+      }
+
+      saveSelectedPincode(deliveryResult.data.pincode);
+      setDeliveryArea(deliveryResult.data);
+      setDeliveryError(null);
+
       const validation = await validateCart();
 
       if (!validation.isValid) {
@@ -36,6 +78,12 @@ export function CheckoutPage() {
 
       const validItems = validation.cart.items;
       const validSubtotal = validItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+      if (validSubtotal < deliveryResult.data.minOrder) {
+        setSubmitError(`Minimum order for your area is ₹${deliveryResult.data.minOrder}`);
+        return;
+      }
+
       const order = await orderRepository.createGuestOrder({
         customerName: String(form.get('customerName')),
         phone: String(form.get('phone')),
@@ -44,12 +92,12 @@ export function CheckoutPage() {
         landmark: String(form.get('landmark') || ''),
         city: String(form.get('city') || 'Mandsaur'),
         state: String(form.get('state') || 'Madhya Pradesh'),
-        pincode: String(form.get('pincode')),
+        pincode: deliveryResult.data.pincode,
         notes: String(form.get('notes') || ''),
         paymentMethod,
         subtotal: validSubtotal,
-        deliveryFee: defaultDeliveryFee,
-        total: validSubtotal + defaultDeliveryFee,
+        deliveryFee: deliveryResult.data.deliveryFee,
+        total: validSubtotal + deliveryResult.data.deliveryFee,
         items: validItems.map((item) => ({
           productVariantId: item.product_variant_id,
           productNameSnapshot: item.product_name,
@@ -138,7 +186,18 @@ export function CheckoutPage() {
             <Input label="Address Line 2" name="addressLine2" />
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Landmark" name="landmark" />
-              <Input label="Pincode" name="pincode" required inputMode="numeric" />
+              <Input
+                label="Pincode"
+                name="pincode"
+                defaultValue={selectedPincode}
+                required
+                inputMode="numeric"
+                onChange={() => {
+                  setDeliveryArea(null);
+                  setDeliveryError(null);
+                  setSubmitError(null);
+                }}
+              />
               <Input label="City" name="city" defaultValue="Mandsaur" required />
               <Input label="State" name="state" defaultValue="Madhya Pradesh" required />
             </div>
@@ -184,19 +243,19 @@ export function CheckoutPage() {
           </div>
           <div className="flex justify-between">
             <span>Delivery</span>
-            <span className="font-bold">₹{defaultDeliveryFee}</span>
+            <span className="font-bold">{isDeliveryLoading ? 'Checking...' : deliveryArea ? `₹${deliveryFee}` : '--'}</span>
           </div>
           <div className="flex justify-between text-lg">
             <span className="font-black">Total</span>
-            <span className="font-black text-primary-700">₹{subtotal + defaultDeliveryFee}</span>
+            <span className="font-black text-primary-700">₹{subtotal + deliveryFee}</span>
           </div>
         </div>
-        {submitError && (
+        {(minimumOrderError || deliveryError || submitError) && (
           <div className="mt-4 rounded-xl border border-red-100 bg-red-50 p-3 text-sm font-semibold text-red-700">
-            {submitError}
+            {submitError ?? minimumOrderError ?? deliveryError}
           </div>
         )}
-        <Button form="checkout-form" type="submit" fullWidth size="lg" className="mt-5" disabled={isSubmitting}>
+        <Button form="checkout-form" type="submit" fullWidth size="lg" className="mt-5" disabled={isSubmitting || isDeliveryLoading}>
           {isSubmitting ? 'Creating Order...' : 'Place Order'}
         </Button>
       </Card>

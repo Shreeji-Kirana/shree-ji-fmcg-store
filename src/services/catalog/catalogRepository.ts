@@ -1,4 +1,4 @@
-import type {CatalogProduct, Category, ServiceablePincode, StoreSettings} from '../../types';
+import type {CatalogProduct, Category, StoreSettings} from '../../types';
 import {isSupabaseConfigured} from '../../lib/supabase/client';
 import {supabaseCatalogRepository} from './supabaseCatalogRepository';
 import {
@@ -12,7 +12,6 @@ export interface CatalogRepository {
   listCategories(): Promise<Category[]>;
   listProducts(params?: {categorySlug?: string; search?: string}): Promise<CatalogProduct[]>;
   getProductBySlug(slug: string): Promise<CatalogProduct | null>;
-  getServiceablePincode(pincode: string): Promise<ServiceablePincode | null>;
   getStoreSettings(): Promise<StoreSettings>;
 }
 
