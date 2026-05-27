@@ -103,14 +103,21 @@ function openRazorpayModal(options: {
   });
 }
 
-async function verifyRazorpayPayment(response: RazorpayPaymentResponse): Promise<boolean> {
+async function verifyRazorpayPayment(
+  response: RazorpayPaymentResponse,
+  expectedAmountInPaise: number,
+): Promise<boolean> {
   const res = await fetch('/api/verify-payment', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(response),
+    body: JSON.stringify({...response, expectedAmountInPaise}),
   });
   if (!res.ok) return false;
-  const data = (await res.json()) as {verified?: boolean};
+  const data = (await res.json()) as {verified?: boolean; amountInPaise?: number};
+  // Double-check the returned amount matches our expectation (defence in depth)
+  if (data.verified && typeof data.amountInPaise === 'number') {
+    return data.amountInPaise === expectedAmountInPaise;
+  }
   return data.verified === true;
 }
 
@@ -228,7 +235,8 @@ export function CheckoutPage() {
           phone: orderInput.phone,
         });
 
-        const verified = await verifyRazorpayPayment(paymentResponse);
+        const amountInPaise = orderInput.total * 100;
+        const verified = await verifyRazorpayPayment(paymentResponse, amountInPaise);
         if (!verified) {
           throw new Error('Payment verification failed. Please contact us on WhatsApp if your money was deducted.');
         }

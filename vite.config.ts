@@ -11,6 +11,11 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    // Let vercel dev inject PORT; fall back to 3000 for plain `npm run dev`
+    server: {
+      port: parseInt(process.env.PORT ?? '3000'),
+      host: '0.0.0.0',
+    },
     build: {
       rollupOptions: {
         output: {
