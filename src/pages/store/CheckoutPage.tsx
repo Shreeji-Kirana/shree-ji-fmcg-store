@@ -246,7 +246,17 @@ export function CheckoutPage() {
           ? `${orderInput.notes} | Razorpay: ${paymentResponse.razorpay_payment_id}`
           : `Razorpay: ${paymentResponse.razorpay_payment_id}`;
 
-        await placeOrder({...orderInput, notes: notesWithPaymentId});
+        // If order creation fails after payment is captured we must surface the
+        // payment ID so the customer can request a refund — do NOT swallow this.
+        try {
+          await placeOrder({...orderInput, notes: notesWithPaymentId, paymentStatus: 'paid'});
+        } catch (orderError) {
+          const reason = orderError instanceof Error ? orderError.message : 'Unknown error';
+          throw new Error(
+            `Your payment was captured (ID: ${paymentResponse.razorpay_payment_id}) but the order could not be created: ${reason}. ` +
+            `Please contact us on WhatsApp with this payment ID and we will process your order or issue a refund.`,
+          );
+        }
       }
     } catch (error) {
       if (error instanceof Error && error.message !== 'Payment cancelled') {

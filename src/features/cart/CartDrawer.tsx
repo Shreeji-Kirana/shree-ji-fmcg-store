@@ -79,6 +79,7 @@ export function CartDrawer({
                       <QuantityStepper
                         quantity={item.quantity}
                         label={`Quantity for ${item.product_name}`}
+                        maxQuantity={item.stock_qty}
                         onDecrement={() => updateQuantity(item.product_variant_id, -1)}
                         onIncrement={() => updateQuantity(item.product_variant_id, 1)}
                       />

@@ -6,11 +6,14 @@ interface QuantityStepperProps {
   onIncrement: () => void;
   size?: 'sm' | 'md';
   label: string;
+  /** When provided, the + button is disabled once quantity reaches this value. */
+  maxQuantity?: number;
 }
 
-export function QuantityStepper({quantity, onDecrement, onIncrement, size = 'md', label}: QuantityStepperProps) {
+export function QuantityStepper({quantity, onDecrement, onIncrement, size = 'md', label, maxQuantity}: QuantityStepperProps) {
   const buttonSize = size === 'sm' ? 'h-7 w-7' : 'h-8 w-8';
   const valueSize = size === 'sm' ? 'h-7 min-w-7 text-xs' : 'h-8 min-w-8 text-sm';
+  const atMax = maxQuantity != null && quantity >= maxQuantity;
 
   return (
     <div
@@ -30,9 +33,11 @@ export function QuantityStepper({quantity, onDecrement, onIncrement, size = 'md'
       </span>
       <button
         type="button"
-        className={`${buttonSize} inline-flex items-center justify-center rounded-md bg-white text-accent-900 shadow-sm hover:bg-primary-100`}
+        className={`${buttonSize} inline-flex items-center justify-center rounded-md bg-white text-accent-900 shadow-sm hover:bg-primary-100 disabled:cursor-not-allowed disabled:opacity-40`}
         onClick={onIncrement}
+        disabled={atMax}
         aria-label="Increase quantity"
+        title={atMax ? `Only ${maxQuantity} in stock` : undefined}
       >
         <Plus size={14} />
       </button>

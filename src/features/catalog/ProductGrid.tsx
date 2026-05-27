@@ -107,6 +107,7 @@ export const ProductCard: React.FC<{product: CatalogProduct; className?: string}
     compact: boolean;
   }) {
     const quantity = getVariantQuantity(variant.id);
+    const outOfStock = variant.stockQty === 0;
 
     if (quantity > 0) {
       return (
@@ -114,6 +115,7 @@ export const ProductCard: React.FC<{product: CatalogProduct; className?: string}
           size={compact ? 'sm' : 'md'}
           quantity={quantity}
           label={`Quantity for ${product.name} ${variant.variantName}`}
+          maxQuantity={variant.stockQty}
           onDecrement={() => updateQuantity(variant.id, -1)}
           onIncrement={() => addVariant(product, variant)}
         />
@@ -126,9 +128,10 @@ export const ProductCard: React.FC<{product: CatalogProduct; className?: string}
         fullWidth={!compact}
         className={compact ? 'h-7 w-7 rounded-button' : 'h-9 rounded-button px-3 text-sm font-semibold'}
         onClick={() => addVariant(product, variant)}
-        aria-label={`Add ${product.name} ${variant.variantName}`}
+        disabled={outOfStock}
+        aria-label={outOfStock ? `${product.name} ${variant.variantName} is out of stock` : `Add ${product.name} ${variant.variantName}`}
       >
-        {compact ? <Plus size={14} /> : '+ ADD'}
+        {compact ? <Plus size={14} /> : outOfStock ? 'Sold out' : '+ ADD'}
       </Button>
     );
   }
