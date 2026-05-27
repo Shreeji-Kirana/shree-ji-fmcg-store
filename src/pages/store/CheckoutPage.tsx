@@ -1,4 +1,4 @@
-import {ArrowLeft, CheckCircle2, QrCode, Truck} from 'lucide-react';
+import {ArrowLeft, CheckCircle2, Truck} from 'lucide-react';
 import type React from 'react';
 import {FormEvent, useEffect, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
@@ -21,6 +21,109 @@ import {
   type OrderSummaryInput,
 } from '../../utils/orders/orderSummaryFormatter';
 import {sendWhatsAppOrderConfirmation} from '../../services/notifications/whatsappOrderConfirmationService';
+
+// ---------------------------------------------------------------------------
+// Razorpay helpers
+// ---------------------------------------------------------------------------
+
+function loadRazorpayScript(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (typeof window !== 'undefined' && window.Razorpay) {
+      resolve();
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Failed to load payment SDK. Please check your connection and try again.'));
+    document.head.appendChild(script);
+  });
+}
+
+async function createRazorpayOrder(amountInPaise: number): Promise<string> {
+  const response = await fetch('/api/create-razorpay-order', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({amount: amountInPaise, currency: 'INR'}),
+  });
+  if (!response.ok) {
+    throw new Error('Could not initiate payment. Please try again.');
+  }
+  const data = (await response.json()) as {id?: string; error?: string};
+  if (!data.id) throw new Error(data.error ?? 'Payment initiation failed.');
+  return data.id;
+}
+
+function openRazorpayModal(options: {
+  razorpayOrderId: string;
+  amountInPaise: number;
+  customerName: string;
+  phone: string;
+}): Promise<RazorpayPaymentResponse> {
+  return new Promise((resolve, reject) => {
+    const key = import.meta.env.VITE_RAZORPAY_KEY_ID;
+    if (!key) {
+      reject(new Error('Payment is not configured. Please contact support.'));
+      return;
+    }
+
+    let settled = false;
+
+    const rzp = new window.Razorpay({
+      key,
+      amount: options.amountInPaise,
+      currency: 'INR',
+      name: 'ShreeJi Store',
+      description: 'Order Payment',
+      order_id: options.razorpayOrderId,
+      handler(response) {
+        settled = true;
+        resolve(response);
+      },
+      prefill: {name: options.customerName, contact: options.phone},
+      theme: {color: '#ca8a04'},
+      modal: {
+        ondismiss() {
+          if (!settled) {
+            settled = true;
+            reject(new Error('Payment cancelled'));
+          }
+        },
+      },
+    });
+
+    rzp.on('payment.failed', () => {
+      if (!settled) {
+        settled = true;
+        reject(new Error('Payment failed. Please try again or choose Cash on Delivery.'));
+      }
+    });
+
+    rzp.open();
+  });
+}
+
+async function verifyRazorpayPayment(
+  response: RazorpayPaymentResponse,
+  expectedAmountInPaise: number,
+): Promise<boolean> {
+  const res = await fetch('/api/verify-payment', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({...response, expectedAmountInPaise}),
+  });
+  if (!res.ok) return false;
+  const data = (await res.json()) as {verified?: boolean; amountInPaise?: number};
+  // Double-check the returned amount matches our expectation (defence in depth)
+  if (data.verified && typeof data.amountInPaise === 'number') {
+    return data.amountInPaise === expectedAmountInPaise;
+  }
+  return data.verified === true;
+}
+
+// ---------------------------------------------------------------------------
+// Page
+// ---------------------------------------------------------------------------
 
 export function CheckoutPage() {
   const navigate = useNavigate();
@@ -63,6 +166,7 @@ export function CheckoutPage() {
     setSubmitError(null);
 
     try {
+      // 1. Verify delivery pincode
       const deliveryResult = await checkDeliveryAvailability(submittedPincode);
 
       if (!deliveryResult.isAvailable || !deliveryResult.data) {
@@ -76,6 +180,7 @@ export function CheckoutPage() {
       setDeliveryArea(deliveryResult.data);
       setDeliveryError(null);
 
+      // 2. Validate cart stock
       const validation = await validateCart();
 
       if (!validation.isValid) {
@@ -91,6 +196,7 @@ export function CheckoutPage() {
         return;
       }
 
+      // 3. Build order input
       const orderInput: CreateOrderInput = {
         customerName: String(form.get('customerName')),
         phone: String(form.get('phone')),
@@ -115,39 +221,81 @@ export function CheckoutPage() {
         })),
       };
 
-      const order = await orderRepository.createGuestOrder(orderInput);
-      const summary = safelyFormatOrderSummary({
-        id: order.id,
-        customerName: orderInput.customerName,
-        phone: orderInput.phone,
-        addressLine1: orderInput.addressLine1,
-        addressLine2: orderInput.addressLine2,
-        landmark: orderInput.landmark,
-        city: orderInput.city,
-        state: orderInput.state,
-        pincode: orderInput.pincode,
-        paymentMethod: orderInput.paymentMethod,
-        subtotal: orderInput.subtotal,
-        deliveryFee: orderInput.deliveryFee,
-        total: orderInput.total,
-        items: orderInput.items.map((item) => ({
-          productNameSnapshot: item.productNameSnapshot,
-          variantSnapshot: item.variantSnapshot,
-          priceSnapshot: item.priceSnapshot,
-          quantity: item.quantity,
-          total: item.total,
-        })),
-      });
+      if (paymentMethod === 'cod') {
+        // 4a. COD: create order directly
+        await placeOrder(orderInput);
+      } else {
+        // 4b. UPI: go through Razorpay
+        await loadRazorpayScript();
+        const rzpOrderId = await createRazorpayOrder(orderInput.total * 100);
+        const paymentResponse = await openRazorpayModal({
+          razorpayOrderId: rzpOrderId,
+          amountInPaise: orderInput.total * 100,
+          customerName: orderInput.customerName,
+          phone: orderInput.phone,
+        });
 
-      clearCart();
-      setCreatedOrderSummary(summary);
-      setCreatedOrder(order);
-      void sendWhatsAppConfirmation(orderInput.phone, summary);
+        const amountInPaise = orderInput.total * 100;
+        const verified = await verifyRazorpayPayment(paymentResponse, amountInPaise);
+        if (!verified) {
+          throw new Error('Payment verification failed. Please contact us on WhatsApp if your money was deducted.');
+        }
+
+        // Attach Razorpay payment ID to notes for store owner reference
+        const notesWithPaymentId = orderInput.notes
+          ? `${orderInput.notes} | Razorpay: ${paymentResponse.razorpay_payment_id}`
+          : `Razorpay: ${paymentResponse.razorpay_payment_id}`;
+
+        // If order creation fails after payment is captured we must surface the
+        // payment ID so the customer can request a refund — do NOT swallow this.
+        try {
+          await placeOrder({...orderInput, notes: notesWithPaymentId, paymentStatus: 'paid'});
+        } catch (orderError) {
+          const reason = orderError instanceof Error ? orderError.message : 'Unknown error';
+          throw new Error(
+            `Your payment was captured (ID: ${paymentResponse.razorpay_payment_id}) but the order could not be created: ${reason}. ` +
+            `Please contact us on WhatsApp with this payment ID and we will process your order or issue a refund.`,
+          );
+        }
+      }
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Could not create this order. Please try again.');
+      if (error instanceof Error && error.message !== 'Payment cancelled') {
+        setSubmitError(error.message);
+      }
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  async function placeOrder(orderInput: CreateOrderInput) {
+    const order = await orderRepository.createGuestOrder(orderInput);
+    const summary = safelyFormatOrderSummary({
+      id: order.id,
+      customerName: orderInput.customerName,
+      phone: orderInput.phone,
+      addressLine1: orderInput.addressLine1,
+      addressLine2: orderInput.addressLine2,
+      landmark: orderInput.landmark,
+      city: orderInput.city,
+      state: orderInput.state,
+      pincode: orderInput.pincode,
+      paymentMethod: orderInput.paymentMethod,
+      subtotal: orderInput.subtotal,
+      deliveryFee: orderInput.deliveryFee,
+      total: orderInput.total,
+      items: orderInput.items.map((item) => ({
+        productNameSnapshot: item.productNameSnapshot,
+        variantSnapshot: item.variantSnapshot,
+        priceSnapshot: item.priceSnapshot,
+        quantity: item.quantity,
+        total: item.total,
+      })),
+    });
+
+    clearCart();
+    setCreatedOrderSummary(summary);
+    setCreatedOrder(order);
+    void sendWhatsAppConfirmation(orderInput.phone, summary);
   }
 
   if (createdOrder) {
@@ -157,7 +305,7 @@ export function CheckoutPage() {
           <CheckCircle2 size={44} />
         </div>
         <div>
-          <h1 className="text-3xl font-black text-accent-900">✅ Order Confirmed</h1>
+          <h1 className="text-3xl font-black text-accent-900">Order Confirmed</h1>
           <p className="mt-2 text-sm font-medium text-gray-500">Order ID {createdOrder.id}</p>
         </div>
         <Card className="w-full p-4 text-left sm:p-5">
@@ -173,12 +321,6 @@ export function CheckoutPage() {
               <p className="mt-4 text-sm font-bold">Total</p>
               <p className="text-2xl font-black text-primary-700">₹{createdOrder.total}</p>
             </>
-          )}
-          {createdOrder.paymentMethod === 'upi' && (
-            <div className="mt-4 rounded-xl bg-accent-50 p-4 text-center">
-              <QrCode className="mx-auto text-accent-700" size={72} />
-              <p className="mt-2 text-xs font-black">shreeji@upi</p>
-            </div>
           )}
         </Card>
         <Button fullWidth onClick={() => navigate(paths.store)}>
@@ -252,13 +394,15 @@ export function CheckoutPage() {
               <PaymentOption
                 active={paymentMethod === 'cod'}
                 label="Cash on Delivery"
+                description="Pay when your order arrives."
                 icon={<Truck size={18} />}
                 onClick={() => setPaymentMethod('cod')}
               />
               <PaymentOption
                 active={paymentMethod === 'upi'}
-                label="UPI"
-                icon={<QrCode size={18} />}
+                label="UPI / Card"
+                description="Pay now via Razorpay — UPI, cards, netbanking."
+                icon={<RazorpayIcon />}
                 onClick={() => setPaymentMethod('upi')}
               />
             </div>
@@ -272,7 +416,7 @@ export function CheckoutPage() {
           {items.map((item) => (
             <div key={item.product_variant_id} className="flex min-w-0 justify-between gap-3 text-sm">
               <span className="min-w-0 break-words text-gray-600">
-                {item.product_name} {item.variant_name} x {item.quantity}
+                {item.product_name} {item.variant_name} × {item.quantity}
               </span>
               <span className="shrink-0 font-bold">₹{item.price * item.quantity}</span>
             </div>
@@ -298,8 +442,17 @@ export function CheckoutPage() {
           </div>
         )}
         <Button form="checkout-form" type="submit" fullWidth size="lg" className="mt-5" disabled={isSubmitting || isDeliveryLoading}>
-          {isSubmitting ? 'Creating Order...' : 'Place Order'}
+          {isSubmitting
+            ? paymentMethod === 'upi'
+              ? 'Processing Payment...'
+              : 'Creating Order...'
+            : paymentMethod === 'upi'
+              ? 'Pay with UPI / Card'
+              : 'Place Order'}
         </Button>
+        {paymentMethod === 'upi' && (
+          <p className="mt-2 text-center text-xs text-gray-400">Secured by Razorpay</p>
+        )}
       </Card>
     </div>
   );
@@ -320,10 +473,7 @@ async function sendWhatsAppConfirmation(phone: string, summary: FormattedOrderSu
   }
 
   try {
-    await sendWhatsAppOrderConfirmation({
-      phone,
-      message: summary.whatsappSummary,
-    });
+    await sendWhatsAppOrderConfirmation({phone, message: summary.whatsappSummary});
     console.info('WhatsApp confirmation sent');
   } catch (error) {
     console.warn('WhatsApp confirmation failed', error);
@@ -334,23 +484,36 @@ function PaymentOption({
   active,
   icon,
   label,
+  description,
   onClick,
 }: {
   active: boolean;
   icon: React.ReactNode;
   label: string;
+  description: string;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
-      className={`flex min-w-0 items-center gap-3 rounded-xl border-2 p-3 text-left font-bold sm:p-4 ${
-        active ? 'border-primary-500 bg-primary-50 text-accent-900' : 'border-gray-100 bg-white text-gray-600'
+      className={`flex min-w-0 items-start gap-3 rounded-xl border-2 p-3 text-left sm:p-4 ${
+        active ? 'border-primary-500 bg-primary-50' : 'border-gray-100 bg-white text-gray-600'
       }`}
       onClick={onClick}
     >
-      {icon}
-      <span className="min-w-0 break-words">{label}</span>
+      <span className={`mt-0.5 shrink-0 ${active ? 'text-accent-900' : ''}`}>{icon}</span>
+      <span className="min-w-0">
+        <span className={`block font-bold ${active ? 'text-accent-900' : ''}`}>{label}</span>
+        <span className="block text-xs font-medium text-gray-500">{description}</span>
+      </span>
     </button>
+  );
+}
+
+function RazorpayIcon() {
+  return (
+    <svg width={18} height={18} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M21.397 5.488L15.27 21.458l-3.115-8.13 5.428-3.165-7.988 2.866L6.45 2.544l14.947 2.944z" />
+    </svg>
   );
 }

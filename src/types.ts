@@ -46,6 +46,8 @@ export interface CartItem {
   price: number;
   quantity: number;
   image_url?: string;
+  /** Live stock level — set when adding a variant and refreshed on backend validation. */
+  stock_qty?: number;
 }
 
 export interface Cart {
@@ -88,6 +90,11 @@ export interface OrderItemInput {
 
 export interface CreateOrderInput extends CheckoutCustomer {
   paymentMethod: PaymentMethod;
+  /**
+   * Explicitly set when payment is captured before order creation (e.g. UPI via Razorpay).
+   * Defaults to 'pending' when omitted.
+   */
+  paymentStatus?: PaymentStatus;
   subtotal: number;
   deliveryFee: number;
   total: number;

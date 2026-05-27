@@ -45,6 +45,7 @@ interface CreateGuestOrderRpcPayload {
   state: string;
   pincode: string;
   payment_method: Order['paymentMethod'];
+  payment_status: Order['paymentStatus'];
   subtotal: number;
   delivery_fee: number;
   total: number;
@@ -136,6 +137,7 @@ function createGuestOrderPayload(input: CreateOrderInput): CreateGuestOrderRpcPa
     state: input.state,
     pincode: input.pincode,
     payment_method: input.paymentMethod,
+    payment_status: input.paymentStatus ?? 'pending',
     subtotal: input.subtotal,
     delivery_fee: input.deliveryFee,
     total: input.total,
@@ -185,7 +187,7 @@ function createLocalOrderConfirmation(input: CreateOrderInput, orderId: string, 
     state: input.state,
     pincode: input.pincode,
     paymentMethod: input.paymentMethod,
-    paymentStatus: 'pending',
+    paymentStatus: input.paymentStatus ?? 'pending',
     subtotal: input.subtotal,
     deliveryFee: input.deliveryFee,
     total: input.total,

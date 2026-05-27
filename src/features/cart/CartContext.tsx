@@ -54,6 +54,7 @@ export function CartProvider({children}: {children: React.ReactNode}) {
             price: variant.price,
             quantity: 1,
             image_url: product.imageUrl,
+            stock_qty: variant.stockQty,
           }),
         );
       },

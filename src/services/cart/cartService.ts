@@ -5,7 +5,7 @@ export type AddToCartInput = CartItem;
 
 export interface CartValidationIssue {
   product_variant_id: string;
-  reason: 'missing' | 'inactive' | 'price_changed' | 'invalid_quantity';
+  reason: 'missing' | 'inactive' | 'price_changed' | 'invalid_quantity' | 'out_of_stock' | 'quantity_reduced';
   message: string;
 }
 
@@ -20,6 +20,7 @@ interface ProductVariantValidationRow {
   variant_name: string;
   price: number | string;
   is_active: boolean;
+  stock_qty: number;
   products?: {
     name: string;
     image_url: string | null;
@@ -96,15 +97,21 @@ export function addToCart(item: AddToCartInput): Cart {
   }
 
   const existingItem = cart.items.find((cartItem) => cartItem.product_variant_id === validItem.product_variant_id);
-  const nextItems = existingItem
-    ? cart.items.map((cartItem) =>
-        cartItem.product_variant_id === validItem.product_variant_id
-          ? {...cartItem, quantity: cartItem.quantity + validItem.quantity}
-          : cartItem,
-      )
-    : [...cart.items, validItem];
 
-  return saveCart({...cart, items: nextItems});
+  if (existingItem) {
+    // Cap the combined quantity at stock_qty (use whichever stock figure is most recent)
+    const liveStock = validItem.stock_qty ?? existingItem.stock_qty;
+    const combined = existingItem.quantity + validItem.quantity;
+    const nextQuantity = liveStock != null && liveStock > 0 ? Math.min(combined, liveStock) : combined;
+    const nextItems = cart.items.map((cartItem) =>
+      cartItem.product_variant_id === validItem.product_variant_id
+        ? {...cartItem, quantity: nextQuantity, stock_qty: liveStock}
+        : cartItem,
+    );
+    return saveCart({...cart, items: nextItems});
+  }
+
+  return saveCart({...cart, items: [...cart.items, validItem]});
 }
 
 export function removeFromCart(variantId: string): Cart {
@@ -170,7 +177,7 @@ export async function validateCartWithBackend(): Promise<CartValidationResult> {
   const variantIds = cart.items.map((item) => item.product_variant_id);
   const {data, error} = await supabase
     .from('product_variants')
-    .select('id, variant_name, price, is_active, products!inner(name, image_url, is_active)')
+    .select('id, variant_name, price, is_active, stock_qty, products!inner(name, image_url, is_active)')
     .in('id', variantIds);
 
   if (error) {
@@ -221,6 +228,27 @@ export async function validateCartWithBackend(): Promise<CartValidationResult> {
       continue;
     }
 
+    // Stock enforcement — remove fully out-of-stock items, cap over-quantity items
+    if (row.stock_qty === 0) {
+      issues.push({
+        product_variant_id: item.product_variant_id,
+        reason: 'out_of_stock',
+        message: `${item.product_name} (${item.variant_name}) is out of stock and was removed from your cart.`,
+      });
+      continue;
+    }
+
+    const rawQuantity = Math.floor(item.quantity);
+    const cappedQuantity = Math.min(rawQuantity, row.stock_qty);
+
+    if (cappedQuantity < rawQuantity) {
+      issues.push({
+        product_variant_id: item.product_variant_id,
+        reason: 'quantity_reduced',
+        message: `${item.product_name} (${item.variant_name}) quantity reduced to ${cappedQuantity} — only ${row.stock_qty} left in stock.`,
+      });
+    }
+
     const backendPrice = Number(row.price);
     const priceChanged = item.price !== backendPrice;
 
@@ -237,8 +265,9 @@ export async function validateCartWithBackend(): Promise<CartValidationResult> {
       product_name: row.products.name,
       variant_name: row.variant_name,
       price: backendPrice,
-      quantity: Math.floor(item.quantity),
+      quantity: cappedQuantity,
       image_url: row.products.image_url ?? item.image_url,
+      stock_qty: row.stock_qty,
     });
   }
 
@@ -300,6 +329,8 @@ function normalizeCartItem(value: unknown): CartItem | null {
     return null;
   }
 
+  const stockQty = Number(candidate.stock_qty);
+
   return {
     product_variant_id: candidate.product_variant_id,
     product_name: candidate.product_name,
@@ -307,6 +338,7 @@ function normalizeCartItem(value: unknown): CartItem | null {
     price,
     quantity: Math.floor(quantity),
     image_url: typeof candidate.image_url === 'string' ? candidate.image_url : undefined,
+    stock_qty: Number.isFinite(stockQty) && stockQty >= 0 ? Math.floor(stockQty) : undefined,
   };
 }
 

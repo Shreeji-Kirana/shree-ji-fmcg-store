@@ -16,8 +16,10 @@ import {ProductImage} from '../catalog/ProductImage';
 import {useCart} from '../../features/cart/CartContext';
 import {paths} from '../../app/paths';
 import {FloatingCartButton} from '../../features/cart/FloatingCartButton';
+import {WhatsAppSupportButton} from '../../features/support/WhatsAppSupportButton';
+import {Footer} from './Footer';
 import {catalogRepository, getCachedCategories} from '../../services/catalog/catalogRepository';
-import type {CatalogProduct, Category} from '../../types';
+import type {CatalogProduct, Category, StoreSettings} from '../../types';
 
 interface AppShellProps {
   onOpenCart: () => void;
@@ -34,9 +36,11 @@ export function AppShell({onOpenCart}: AppShellProps) {
   const {itemCount, subtotal} = useCart();
   const [categories, setCategories] = useState<Category[]>(() => getCachedCategories() ?? []);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const [storeSettings, setStoreSettings] = useState<StoreSettings | null>(null);
 
   useEffect(() => {
     void catalogRepository.listCategories().then(setCategories);
+    void catalogRepository.getStoreSettings().then(setStoreSettings).catch(() => {});
   }, []);
 
   return (
@@ -79,8 +83,11 @@ export function AppShell({onOpenCart}: AppShellProps) {
         <Outlet />
       </main>
 
+      <Footer storeName={storeSettings?.storeName} whatsappNumber={storeSettings?.whatsappNumber} />
+
       <MobileNav itemCount={itemCount} onOpenSearch={() => setIsMobileSearchOpen(true)} />
       <FloatingCartButton />
+      <WhatsAppSupportButton whatsappNumber={storeSettings?.whatsappNumber ?? ''} />
 
       {isMobileSearchOpen && (
         <div className="fixed inset-0 z-50 bg-accent-900/45 p-4 pt-16 lg:hidden">
