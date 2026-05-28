@@ -23,14 +23,16 @@ export function CartPage() {
   const total = subtotal + deliveryFee;
   const minimumOrderError =
     deliveryArea && subtotal < deliveryArea.minOrder ? `Minimum order for your area is ₹${deliveryArea.minOrder}` : null;
-  const checkoutError = minimumOrderError ?? deliveryError;
+  // Shown as advisory warnings only — never block navigation. Checkout enforces everything on submit.
+  const checkoutWarning = minimumOrderError ?? deliveryError;
 
   useEffect(() => {
     const selectedPincode = getSelectedPincode();
 
     if (!selectedPincode) {
+      // No pincode yet — fine, user will enter it on the checkout page.
       setDeliveryArea(null);
-      setDeliveryError('Please verify your delivery pincode before checkout.');
+      setDeliveryError(null);
       setIsDeliveryLoading(false);
       return;
     }
@@ -101,6 +103,7 @@ export function CartPage() {
                     <QuantityStepper
                       quantity={item.quantity}
                       label={`Quantity for ${item.product_name}`}
+                      maxQuantity={item.stock_qty}
                       onDecrement={() => updateQuantity(item.product_variant_id, -1)}
                       onIncrement={() => updateQuantity(item.product_variant_id, 1)}
                     />
@@ -130,16 +133,20 @@ export function CartPage() {
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">Delivery</span>
-            <span className="font-bold">{isDeliveryLoading ? 'Checking...' : deliveryArea ? `₹${deliveryFee}` : '--'}</span>
+            <span className="font-bold">
+              {isDeliveryLoading ? 'Checking...' : deliveryArea ? `₹${deliveryFee}` : 'At checkout'}
+            </span>
           </div>
           <div className="flex justify-between border-t border-gray-100 pt-3 text-lg">
             <span className="font-black">Total</span>
-            <span className="font-black text-primary-700">₹{total}</span>
+            <span className="font-black text-primary-700">
+              {deliveryArea ? `₹${total}` : `₹${subtotal} + delivery`}
+            </span>
           </div>
         </div>
-        {checkoutError && (
-          <div className="mt-4 rounded-xl border border-red-100 bg-red-50 p-3 text-sm font-semibold text-red-700">
-            {checkoutError}
+        {checkoutWarning && (
+          <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-3 text-sm font-semibold text-amber-800">
+            {checkoutWarning}
           </div>
         )}
         <Button
@@ -147,7 +154,6 @@ export function CartPage() {
           size="lg"
           className="mt-5"
           onClick={() => navigate(paths.checkout)}
-          disabled={isDeliveryLoading || Boolean(checkoutError)}
         >
           Proceed to Checkout
         </Button>

@@ -1,6 +1,7 @@
-import {ArrowRight, MapPin, PackageSearch, Sparkles, Truck} from 'lucide-react';
+import {ArrowRight, MapPin, PackageSearch, Sparkles} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import {Link, useLocation} from 'react-router-dom';
+import shreejiBanner from '../../assets/images/shreejibanner.jpeg';
 import {Button} from '../../components/ui/Button';
 import {CategoryCardSkeleton} from '../../components/skeletons/CategoryCardSkeleton';
 import {ProductCardSkeleton} from '../../components/skeletons/ProductCardSkeleton';
@@ -125,30 +126,17 @@ export function StorePage() {
 
   return (
     <div className="space-y-7 pb-24 sm:space-y-8 lg:space-y-12 lg:pb-12">
-      <section className="grid gap-4 rounded-card border border-line bg-surface p-4 shadow-card sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,360px)] lg:p-7">
-        <div className="flex min-h-[260px] flex-col justify-between overflow-hidden rounded-card bg-primary-50 p-5 text-accent-900 sm:min-h-[300px] sm:p-7">
-          <div className="max-w-2xl space-y-4">
-            <div className="inline-flex max-w-full items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-primary-900 ring-1 ring-primary-100">
-              <Truck size={14} />
-              <span className="truncate">Same-day local delivery</span>
-            </div>
-            <div>
-              <h1 className="max-w-xl text-3xl font-bold leading-tight text-accent-900 sm:text-4xl lg:text-5xl">
-                Fresh groceries for your daily store run
-              </h1>
-              <p className="mt-3 max-w-xl text-sm font-medium leading-6 text-accent-700 sm:text-base">
-                Browse nearby kirana essentials by department, from fresh produce to snacks, hygiene, and household staples.
-              </p>
-            </div>
-          </div>
-          <div className="mt-8 flex flex-wrap gap-2 text-xs font-semibold text-accent-700">
-            <span className="rounded-full bg-surface px-3 py-1.5 ring-1 ring-line">Fast delivery</span>
-            <span className="rounded-full bg-surface px-3 py-1.5 ring-1 ring-line">Fresh stock</span>
-            <span className="rounded-full bg-surface px-3 py-1.5 ring-1 ring-line">Local prices</span>
-          </div>
+      <section className="overflow-hidden rounded-card border border-line bg-surface shadow-card lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(19rem,360px)]">
+        {/* Store banner image */}
+        <div className="relative min-h-[200px] overflow-hidden sm:min-h-[280px] lg:min-h-0">
+          <img
+            src={shreejiBanner}
+            alt="ShreeJi FMCG — किराना एवं जनरल स्टोर, मंदसौर"
+            className="h-full w-full object-cover object-center"
+          />
         </div>
 
-        <div className="rounded-card border border-line bg-accent-50 p-4 text-accent-900">
+        <div className="rounded-b-card border-t border-line bg-accent-50 p-4 text-accent-900 lg:rounded-b-none lg:rounded-r-card lg:border-l lg:border-t-0">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-button bg-primary-100 text-primary-800">
               <MapPin size={20} />

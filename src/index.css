@@ -2,19 +2,33 @@
 
 @theme {
   --font-sans: Inter, Poppins, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --color-page: #f8f8f6;
+  --color-page: #faf8f5;
   --color-surface: #ffffff;
   --color-line: rgba(0, 0, 0, 0.08);
-  --color-primary-50: #fffdf0;
-  --color-primary-100: #fff8cc;
-  --color-primary-200: #ffef88;
-  --color-primary-300: #ffe24a;
-  --color-primary-400: #ffd11a;
-  --color-primary-500: #ffc400;
-  --color-primary-600: #f5b800;
-  --color-primary-700: #b88400;
-  --color-primary-800: #7a5700;
-  --color-primary-900: #3f2d00;
+
+  /* Brand maroon — ShreeJi deep crimson palette */
+  --color-brand-50: #fff1f0;
+  --color-brand-100: #ffe0de;
+  --color-brand-200: #ffbbba;
+  --color-brand-300: #f07575;
+  --color-brand-400: #c04040;
+  --color-brand-500: #8b1a1a;
+  --color-brand-600: #6b1010;
+  --color-brand-700: #4a0808;
+  --color-brand-800: #2d0505;
+  --color-brand-900: #150202;
+
+  /* Primary gold — rich antique gold */
+  --color-primary-50: #fffcee;
+  --color-primary-100: #fff5cc;
+  --color-primary-200: #ffe680;
+  --color-primary-300: #ffd03a;
+  --color-primary-400: #ffbb10;
+  --color-primary-500: #f0a500;
+  --color-primary-600: #d08c00;
+  --color-primary-700: #a06800;
+  --color-primary-800: #6b4400;
+  --color-primary-900: #372200;
 
   --color-accent-50: #ffffff;
   --color-accent-100: #fafafa;

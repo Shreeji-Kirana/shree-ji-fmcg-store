@@ -25,7 +25,8 @@ export function CartDrawer({
 }: CartDrawerProps) {
   const {items, subtotal, updateQuantity} = useCart();
   const minimumOrderError = minOrder && subtotal < minOrder ? `Minimum order for your area is ₹${minOrder}` : null;
-  const checkoutError = minimumOrderError ?? deliveryError;
+  // Show warnings for info, but never block navigation — checkout page enforces everything on submit.
+  const checkoutWarning = minimumOrderError ?? deliveryError;
 
   if (!isOpen) {
     return null;
@@ -100,19 +101,27 @@ export function CartDrawer({
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Delivery</span>
-                <span className="font-bold">{isDeliveryLoading ? 'Checking...' : deliveryError ? '--' : `₹${deliveryFee}`}</span>
+                <span className="font-bold">
+                  {isDeliveryLoading
+                    ? 'Checking...'
+                    : deliveryError
+                      ? '--'
+                      : minOrder != null
+                        ? `₹${deliveryFee}`
+                        : 'At checkout'}
+                </span>
               </div>
               <div className="flex justify-between border-t border-gray-200 pt-3 text-lg">
                 <span className="font-black">Total</span>
                 <span className="font-black text-primary-700">₹{subtotal + deliveryFee}</span>
               </div>
             </div>
-            {checkoutError && (
-              <div className="mt-4 rounded-xl border border-red-100 bg-red-50 p-3 text-sm font-semibold text-red-700">
-                {checkoutError}
+            {checkoutWarning && (
+              <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-3 text-sm font-semibold text-amber-800">
+                {checkoutWarning}
               </div>
             )}
-            <Button fullWidth size="lg" className="mt-4" onClick={onCheckout} disabled={isDeliveryLoading || Boolean(checkoutError)}>
+            <Button fullWidth size="lg" className="mt-4" onClick={onCheckout}>
               Checkout
             </Button>
           </footer>
