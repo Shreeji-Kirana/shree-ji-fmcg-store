@@ -34,8 +34,9 @@ function AppContent() {
     const selectedPincode = getSelectedPincode();
 
     if (!selectedPincode) {
+      // No pincode yet — that's fine. The checkout page has a pincode field.
       setDeliveryArea(null);
-      setDeliveryError('Please verify your delivery pincode before checkout.');
+      setDeliveryError(null);
       setIsDeliveryLoading(false);
       return;
     }
@@ -55,13 +56,9 @@ function AppContent() {
         onClose={() => setIsCartOpen(false)}
         deliveryFee={deliveryArea?.deliveryFee ?? 0}
         minOrder={deliveryArea?.minOrder}
-        deliveryError={minimumOrderError ?? deliveryError}
+        deliveryError={deliveryError}
         isDeliveryLoading={isDeliveryLoading}
         onCheckout={() => {
-          if (isDeliveryLoading || deliveryError || minimumOrderError) {
-            return;
-          }
-
           setIsCartOpen(false);
           void router.navigate(paths.checkout);
         }}
