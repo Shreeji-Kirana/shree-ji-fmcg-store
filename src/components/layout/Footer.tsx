@@ -1,6 +1,7 @@
 import {ArrowRight, Clock, MapPin, Phone} from 'lucide-react';
 import {Link} from 'react-router-dom';
 import {paths} from '../../app/paths';
+import shreejiLogo from '../../assets/images/shreejilogo.png';
 
 interface FooterProps {
   storeName?: string;
@@ -14,35 +15,59 @@ export function Footer({storeName = 'ShreeJi Store', whatsappNumber}: FooterProp
     : undefined;
 
   return (
-    <footer className="border-t border-line bg-surface">
+    <footer className="border-t border-brand-700/60 bg-brand-900 text-white">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-12">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+
+          {/* Brand column */}
           <div>
-            <p className="text-base font-black text-accent-900">{storeName}</p>
-            <p className="mt-1 text-sm font-medium text-accent-500">Local FMCG & kirana delivery, Mandsaur.</p>
-            <ul className="mt-4 space-y-2 text-sm font-medium text-accent-600">
+            <div className="mb-4 flex items-center gap-3">
+              <img src={shreejiLogo} alt="ShreeJi Store" className="h-12 w-12 rounded-full object-cover ring-2 ring-primary-500/40" />
+              <div className="min-w-0">
+                <p className="truncate text-base font-black text-white">{storeName}</p>
+                <p className="truncate text-[11px] font-semibold uppercase tracking-wide text-primary-400">
+                  FMCG · किराना एवं जनरल स्टोर
+                </p>
+              </div>
+            </div>
+            <p className="text-sm font-medium italic text-white/60">
+              "Vishwas, Gunvatta aur Sahi Daam"
+            </p>
+            <ul className="mt-4 space-y-2.5 text-sm font-medium text-white/70">
               <li className="flex items-start gap-2">
-                <MapPin size={14} className="mt-0.5 shrink-0 text-accent-400" />
-                <span>Mandsaur, Madhya Pradesh 458001</span>
+                <MapPin size={14} className="mt-0.5 shrink-0 text-primary-400" />
+                <span>बसेर कॉलोनी, मंदसौर (म.प्र.) 458001</span>
               </li>
               <li className="flex items-center gap-2">
-                <Clock size={14} className="shrink-0 text-accent-400" />
+                <Clock size={14} className="shrink-0 text-primary-400" />
                 <span>Mon–Sat 8 am–8 pm · Sun 9 am–6 pm</span>
               </li>
+              <li className="flex items-center gap-2">
+                <Phone size={14} className="shrink-0 text-primary-400" />
+                <a href="tel:7999016669" className="transition-colors hover:text-white">
+                  7999016669
+                </a>
+              </li>
               {waHref && (
-                <li className="flex items-center gap-2">
-                  <Phone size={14} className="shrink-0 text-accent-400" />
-                  <a href={waHref} target="_blank" rel="noopener noreferrer" className="hover:text-accent-900">
-                    WhatsApp Support
+                <li>
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-button bg-[#25D366] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#1ebe5d]"
+                  >
+                    <WhatsAppIcon size={13} />
+                    Chat on WhatsApp
                   </a>
                 </li>
               )}
             </ul>
           </div>
 
+          {/* Quick links */}
           <div>
-            <p className="text-sm font-bold text-accent-900">Quick Links</p>
-            <ul className="mt-3 space-y-2">
+            <p className="mb-3 text-sm font-bold text-white">Quick Links</p>
+            <ul className="space-y-2">
               {[
                 {label: 'Home', to: paths.store},
                 {label: 'All Categories', to: `${paths.store}#all-categories`},
@@ -52,7 +77,7 @@ export function Footer({storeName = 'ShreeJi Store', whatsappNumber}: FooterProp
                 <li key={label}>
                   <Link
                     to={to}
-                    className="flex items-center gap-1.5 text-sm font-medium text-accent-500 hover:text-accent-900"
+                    className="flex items-center gap-1.5 text-sm font-medium text-white/60 transition-colors hover:text-primary-400"
                   >
                     <ArrowRight size={12} />
                     {label}
@@ -62,40 +87,31 @@ export function Footer({storeName = 'ShreeJi Store', whatsappNumber}: FooterProp
             </ul>
           </div>
 
+          {/* Delivery & Payment */}
           <div>
-            <p className="text-sm font-bold text-accent-900">Delivery & Payment</p>
-            <ul className="mt-3 space-y-2 text-sm font-medium text-accent-500">
+            <p className="mb-3 text-sm font-bold text-white">Delivery & Payment</p>
+            <ul className="space-y-2 text-sm font-medium text-white/60">
               <li>Same-day delivery within serviceable pincodes</li>
               <li>Cash on Delivery (COD) available</li>
               <li>UPI payments via Razorpay — instant & secure</li>
-              <li>Delivery fee varies by area</li>
-              <li>Minimum order applies per area</li>
+              <li>HOCCO Ice Cream available in-store</li>
+              <li>Delivery fee and minimum order varies by area</li>
             </ul>
           </div>
 
+          {/* Policies */}
           <div>
-            <p className="text-sm font-bold text-accent-900">Policies</p>
-            <ul className="mt-3 space-y-2 text-sm font-medium text-accent-500">
+            <p className="mb-3 text-sm font-bold text-white">Policies</p>
+            <ul className="space-y-2 text-sm font-medium text-white/60">
               <li>Returns accepted within 24 hours of delivery for damaged items.</li>
               <li>Perishables are non-returnable once delivered.</li>
               <li>For order issues, contact us on WhatsApp.</li>
             </ul>
-            {waHref && (
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-2 rounded-button bg-[#25D366] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#1ebe5d]"
-              >
-                <WhatsAppIcon size={14} />
-                Chat on WhatsApp
-              </a>
-            )}
           </div>
         </div>
 
-        <div className="mt-8 border-t border-line pt-6 text-center text-xs font-medium text-accent-400">
-          © {new Date().getFullYear()} {storeName}. All rights reserved.
+        <div className="mt-8 border-t border-brand-700/50 pt-6 text-center text-xs font-medium text-white/30">
+          © {new Date().getFullYear()} {storeName}. All rights reserved. · Mandsaur, Madhya Pradesh
         </div>
       </div>
     </footer>

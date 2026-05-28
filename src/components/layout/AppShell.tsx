@@ -4,10 +4,10 @@ import {
   Home,
   Search,
   ShoppingBag,
-  Store,
   User,
   X,
 } from 'lucide-react';
+import shreejiLogo from '../../assets/images/shreejilogo.png';
 import type React from 'react';
 import {useEffect, useMemo, useState} from 'react';
 import {Link, NavLink, Outlet, useNavigate} from 'react-router-dom';
@@ -45,21 +45,21 @@ export function AppShell({onOpenCart}: AppShellProps) {
 
   return (
     <div className="min-h-dvh overflow-x-hidden bg-page text-accent-900">
-      <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-brand-700/50 bg-brand-800/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <Logo />
 
           <StoreSearch categories={categories} className="hidden flex-1 lg:block" />
 
           <div className="flex shrink-0 items-center gap-2">
-            <Button variant="ghost" size="icon" className="hidden h-10 w-10 rounded-button lg:inline-flex" aria-label="Account">
+            <Button variant="ghost" size="icon" className="hidden h-10 w-10 rounded-button text-white/70 hover:bg-white/10 hover:text-white lg:inline-flex" aria-label="Account">
               <User size={19} />
             </Button>
-            <Button className="h-10 shrink-0 gap-1.5 rounded-button px-3 text-sm sm:gap-2" onClick={onOpenCart}>
+            <Button className="h-10 shrink-0 gap-1.5 rounded-button px-3 text-sm font-bold sm:gap-2" onClick={onOpenCart}>
               <ShoppingBag size={17} />
               <span className="hidden sm:inline">₹{subtotal}</span>
               {itemCount > 0 && (
-                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-900 px-1 text-[10px] font-black text-white">
+                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-900 px-1 text-[10px] font-black text-primary-400">
                   {itemCount}
                 </span>
               )}
@@ -67,7 +67,7 @@ export function AppShell({onOpenCart}: AppShellProps) {
           </div>
         </div>
 
-        <nav className="hidden border-t border-line lg:block">
+        <nav className="hidden border-t border-brand-700/50 lg:block">
           <div className="no-scrollbar mx-auto flex h-11 max-w-7xl items-center gap-5 overflow-x-auto px-6">
             <NavItem to={paths.store}>Home</NavItem>
             {categories.slice(0, 9).map((category) => (
@@ -90,7 +90,7 @@ export function AppShell({onOpenCart}: AppShellProps) {
       <WhatsAppSupportButton whatsappNumber={storeSettings?.whatsappNumber ?? ''} />
 
       {isMobileSearchOpen && (
-        <div className="fixed inset-0 z-50 bg-accent-900/45 p-4 pt-16 lg:hidden">
+        <div className="fixed inset-0 z-50 bg-brand-900/70 p-4 pt-16 lg:hidden">
           <div className="mx-auto max-w-lg rounded-card bg-surface p-3 shadow-2xl">
             <div className="mb-3 flex items-center justify-between gap-3 px-1">
               <h2 className="text-base font-semibold text-accent-900">Search store</h2>
@@ -108,13 +108,17 @@ export function AppShell({onOpenCart}: AppShellProps) {
 
 function Logo() {
   return (
-    <Link to={paths.store} className="flex min-w-0 items-center gap-2 sm:gap-3">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-primary-500 text-accent-900 ring-1 ring-primary-200">
-        <Store size={20} />
-      </div>
+    <Link to={paths.store} className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+      <img
+        src={shreejiLogo}
+        alt="ShreeJi Store"
+        className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-primary-400/60"
+      />
       <div className="min-w-0">
-        <p className="truncate text-base font-semibold leading-tight text-accent-900">ShreeJi Store</p>
-        <p className="hidden truncate text-[10px] font-semibold uppercase text-primary-800 sm:block">Local FMCG Delivery</p>
+        <p className="truncate text-base font-bold leading-tight text-white">ShreeJi Store</p>
+        <p className="hidden truncate text-[10px] font-semibold uppercase tracking-wide text-primary-400 sm:block">
+          FMCG · किराना एवं जनरल स्टोर
+        </p>
       </div>
     </Link>
   );
@@ -126,7 +130,7 @@ const NavItem: React.FC<{to: string; children: React.ReactNode}> = ({to, childre
       to={to}
       className={({isActive}) =>
         `whitespace-nowrap text-sm font-semibold transition-colors ${
-          isActive ? 'text-accent-900' : 'text-accent-500 hover:text-accent-900'
+          isActive ? 'text-primary-400' : 'text-white/65 hover:text-white'
         }`
       }
     >
