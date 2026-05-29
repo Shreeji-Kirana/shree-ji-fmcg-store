@@ -1,3 +1,5 @@
+// @ts-nocheck — Deno runtime file; excluded from the Vite/Node tsconfig.
+// VS Code: install the "Deno" extension (denoland.vscode-deno) for proper type support here.
 /**
  * send-whatsapp-order-confirmation
  *
