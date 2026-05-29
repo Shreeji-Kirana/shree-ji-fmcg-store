@@ -295,7 +295,7 @@ export function CheckoutPage() {
     clearCart();
     setCreatedOrderSummary(summary);
     setCreatedOrder(order);
-    void sendWhatsAppConfirmation(orderInput.phone, summary);
+    void sendWhatsAppConfirmation(orderInput, order.id);
   }
 
   if (createdOrder) {
@@ -466,17 +466,29 @@ function safelyFormatOrderSummary(order: OrderSummaryInput) {
   }
 }
 
-async function sendWhatsAppConfirmation(phone: string, summary: FormattedOrderSummary | null) {
-  if (!summary) {
-    console.warn('WhatsApp confirmation skipped: order summary was unavailable');
-    return;
-  }
+async function sendWhatsAppConfirmation(orderInput: CreateOrderInput, orderId: string) {
+  const paymentMethodLabel = orderInput.paymentMethod === 'upi' ? 'UPI / Razorpay' : 'Cash on Delivery';
+  const addressParts = [
+    orderInput.addressLine1,
+    orderInput.landmark,
+    orderInput.city,
+    orderInput.pincode,
+  ].filter(Boolean);
+  const address = addressParts.join(', ');
 
   try {
-    await sendWhatsAppOrderConfirmation({phone, message: summary.whatsappSummary});
-    console.info('WhatsApp confirmation sent');
+    await sendWhatsAppOrderConfirmation({
+      phone: orderInput.phone,
+      customerName: orderInput.customerName,
+      orderId,
+      total: orderInput.total,
+      paymentMethod: paymentMethodLabel,
+      address,
+    });
+    console.info('WhatsApp confirmation sent for order', orderId);
   } catch (error) {
-    console.warn('WhatsApp confirmation failed', error);
+    // Non-critical — order is already placed, just log the failure
+    console.warn('WhatsApp confirmation failed:', error);
   }
 }
 
