@@ -1,22 +1,6 @@
 import type {IncomingMessage, ServerResponse} from 'node:http';
 
-/**
- * SITE DISABLED: PAYMENT PENDING TO ACELINK SOFTWARE SOLUTIONS PVT LTD.
- *
- * This endpoint short-circuits with HTTP 503 before doing any work.
- * To restore it, set SITE_DISABLED to false (or restore this file from
- * git history) and redeploy.
- */
-const SITE_DISABLED = true;
-const SITE_DISABLED_MESSAGE = 'PAYMENT PENDING TO ACELINK SOFTWARE SOLUTIONS PVT LTD';
-
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
-  if (SITE_DISABLED) {
-    res.writeHead(503, {'Content-Type': 'application/json', 'Retry-After': '86400'});
-    res.end(JSON.stringify({error: 'Service unavailable', message: SITE_DISABLED_MESSAGE}));
-    return;
-  }
-
   console.log('[create-razorpay-order] method:', req.method);
 
   if (req.method !== 'POST') {

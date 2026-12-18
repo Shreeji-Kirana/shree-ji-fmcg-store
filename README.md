@@ -1,21 +1,5 @@
 # ShreeJi Store
 
-> ## SITE DISABLED: PAYMENT PENDING TO ACELINK SOFTWARE SOLUTIONS PVT LTD
->
-> The storefront and its API are intentionally switched off until the outstanding
-> payment to Acelink Software Solutions Pvt Ltd is settled. Every page shows a
-> "Payment Pending" notice and every `api/` endpoint responds with HTTP 503.
->
-> What was changed:
->
-> - `index.html` is now a static notice page and no longer loads the React app.
-> - `vercel.json` rewrites every non-`/api` path to that notice page.
-> - Each handler in `api/` returns 503 (see the `SITE_DISABLED` flag) before doing any work.
->
-> To restore the site, restore those files from git history (or set `SITE_DISABLED`
-> to `false` in the API handlers and put the `<script type="module" src="/src/main.tsx">`
-> tag back in `index.html`), then redeploy.
-
 Client-ready MVP foundation for a local FMCG and kirana ecommerce store.
 
 ## Stack
